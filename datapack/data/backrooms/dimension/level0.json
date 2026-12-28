@@ -1,0 +1,39 @@
+{
+  "type": "backrooms:level0",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "backrooms:level0",
+      "features": true,
+      "lakes": false,
+      "layers": [
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        },
+        {
+          "block": "minecraft:sponge",
+          "height": 1
+        },
+        {
+          "block": "minecraft:air",
+          "height": 4
+        },
+        {
+          "block": "minecraft:smooth_sandstone",
+          "height": 1
+        },
+        {
+          "block": "minecraft:bedrock",
+          "height": 1
+        }
+      ],
+      "structure_overrides": [
+        "backrooms:office",
+        "backrooms:clutter",
+        "backrooms:leaks",
+        "backrooms:exits"
+      ]
+    }
+  }
+}

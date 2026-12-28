@@ -1,0 +1,21 @@
+{
+  "feature": "backrooms:damp",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 2
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:constant",
+        "value": {
+          "absolute": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "ambient.hum": {
+    "sounds": [
+      {
+        "name": "backrooms:hum"
+      }
+    ]
+  },
+  "static.pop": {
+    "sounds": [
+      {
+        "name": "backrooms:pop"
+      }
+    ]
+  },
+  "static.click": {
+    "sounds": [
+      {
+        "name": "backrooms:click"
+      }
+    ]
+  },
+  "ballast.buzz": {
+    "sounds": [
+      {
+        "name": "backrooms:buzz"
+      }
+    ]
+  },
+  "wall.scratch": {
+    "sounds": [
+      {
+        "name": "backrooms:scratch"
+      }
+    ]
+  },
+  "deep.drone": {
+    "sounds": [
+      {
+        "name": "backrooms:drone"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+# Shuffles the 100 positions of this cell; the first <density> are portals.
+# Input: #cx #cz #lx #lz. Returns 1 if portal, otherwise fails.
+scoreboard players operation #h br.m = #cx br.m
+scoreboard players operation #h br.m *= #mx br.m
+scoreboard players operation #t br.m = #cz br.m
+scoreboard players operation #t br.m *= #mz br.m
+scoreboard players operation #h br.m += #t br.m
+scoreboard players operation #h br.m += #seed br.cfg
+scoreboard players operation #h br.m *= #mh br.m
+scoreboard players operation #h br.m += #add br.m
+scoreboard players operation #h br.m /= #65536 br.m
+scoreboard players operation #k1 br.m = #h br.m
+scoreboard players operation #k1 br.m %= #10 br.m
+scoreboard players operation #h br.m /= #10 br.m
+scoreboard players operation #k2 br.m = #h br.m
+scoreboard players operation #k2 br.m %= #10 br.m
+scoreboard players operation #h br.m /= #10 br.m
+scoreboard players operation #k3 br.m = #h br.m
+scoreboard players operation #k3 br.m %= #10 br.m
+scoreboard players operation #a br.m = #lz br.m
+scoreboard players operation #b br.m = #lx br.m
+scoreboard players operation #f br.m = #b br.m
+scoreboard players operation #f br.m += #k1 br.m
+scoreboard players operation #f br.m *= #f br.m
+scoreboard players operation #g br.m = #b br.m
+scoreboard players operation #g br.m *= #k1 br.m
+scoreboard players operation #f br.m += #g br.m
+scoreboard players operation #a br.m += #f br.m
+scoreboard players operation #a br.m %= #10 br.m
+scoreboard players operation #f br.m = #a br.m
+scoreboard players operation #f br.m += #k2 br.m
+scoreboard players operation #f br.m *= #f br.m
+scoreboard players operation #g br.m = #a br.m
+scoreboard players operation #g br.m *= #k2 br.m
+scoreboard players operation #f br.m += #g br.m
+scoreboard players operation #b br.m += #f br.m
+scoreboard players operation #b br.m %= #10 br.m
+scoreboard players operation #f br.m = #b br.m
+scoreboard players operation #f br.m += #k3 br.m
+scoreboard players operation #f br.m *= #f br.m
+scoreboard players operation #g br.m = #b br.m
+scoreboard players operation #g br.m *= #k3 br.m
+scoreboard players operation #f br.m += #g br.m
+scoreboard players operation #a br.m += #f br.m
+scoreboard players operation #a br.m %= #10 br.m
+scoreboard players operation #a br.m *= #10 br.m
+scoreboard players operation #a br.m += #b br.m
+execute if score #a br.m < #density br.cfg run return 1
+return fail
