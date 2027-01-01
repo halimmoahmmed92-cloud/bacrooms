@@ -9,9 +9,6 @@
     "water_color": 4159204,
     "water_fog_color": 329011,
     "music_volume": 0.0,
-    "ambient_sound": {
-      "sound_id": "backrooms:ambient.hum"
-    },
     "mood_sound": {
       "block_search_extent": 8,
       "offset": 2.0,
@@ -30,6 +27,14 @@
     [],
     [],
     [
+      "backrooms:floor_east0",
+      "backrooms:floor_east4",
+      "backrooms:floor_east8",
+      "backrooms:floor_east12",
+      "backrooms:floor_south0",
+      "backrooms:floor_south4",
+      "backrooms:floor_south8",
+      "backrooms:floor_south12",
       "backrooms:damp",
       "backrooms:lights_a",
       "backrooms:lights_b"

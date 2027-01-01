@@ -12,7 +12,7 @@
           "height": 1
         },
         {
-          "block": "minecraft:sponge",
+          "block": "minecraft:light_gray_terracotta",
           "height": 1
         },
         {
@@ -20,7 +20,7 @@
           "height": 4
         },
         {
-          "block": "minecraft:smooth_sandstone",
+          "block": "minecraft:mushroom_stem",
           "height": 1
         },
         {
@@ -32,7 +32,11 @@
         "backrooms:office",
         "backrooms:clutter",
         "backrooms:leaks",
-        "backrooms:exits"
+        "backrooms:exits",
+        "backrooms:skulls",
+        "backrooms:warnings",
+        "backrooms:supplies",
+        "backrooms:darkness"
       ]
     }
   }

@@ -9,13 +9,13 @@
     },
     "target": {
       "type": "minecraft:matching_blocks",
-      "blocks": "minecraft:sponge"
+      "blocks": "minecraft:light_gray_terracotta"
     },
     "state_provider": {
       "fallback": {
         "type": "minecraft:simple_state_provider",
         "state": {
-          "Name": "minecraft:wet_sponge"
+          "Name": "minecraft:brown_terracotta"
         }
       },
       "rules": []

@@ -1,0 +1,19 @@
+{
+  "feature": "backrooms:floor_east",
+  "placement": [
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:constant",
+        "value": {
+          "absolute": 1
+        }
+      }
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 4,
+      "y_spread": 0
+    }
+  ]
+}

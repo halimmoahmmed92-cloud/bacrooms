@@ -1,4 +1,9 @@
 scoreboard objectives add br.cfg dummy
+scoreboard objectives add br.bat dummy
+scoreboard objectives add br.click dummy
+scoreboard objectives add br.stk dummy
+scoreboard objectives add br.seen dummy
+scoreboard objectives add br.age dummy
 scoreboard objectives add br.m dummy
 scoreboard objectives add br.x dummy
 scoreboard objectives add br.z dummy
@@ -18,4 +23,6 @@ scoreboard players set #mz br.m 19349663
 scoreboard players set #mh br.m 1103515245
 scoreboard players set #add br.m 12345
 scoreboard players set #65536 br.m 65536
+tellraw @a {"text":"[Backrooms v7] datapack loaded","color":"yellow"}
 function backrooms:fx/setup
+scoreboard players set #24 br.m 24

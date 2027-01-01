@@ -40,5 +40,44 @@
         "name": "backrooms:drone"
       }
     ]
+  },
+  "phone.ring": {
+    "sounds": [
+      {
+        "name": "backrooms:phone"
+      }
+    ]
+  },
+  "wall.knock": {
+    "sounds": [
+      {
+        "name": "backrooms:knock"
+      }
+    ]
+  },
+  "step.carpet": {
+    "sounds": [
+      "backrooms:step1",
+      "backrooms:step2",
+      "backrooms:step3",
+      "backrooms:step4"
+    ]
+  },
+  "whisper": {
+    "sounds": [
+      "backrooms:whisper1",
+      "backrooms:whisper2",
+      "backrooms:whisper3"
+    ]
+  },
+  "stalker.drop": {
+    "sounds": [
+      "backrooms:drop"
+    ]
+  },
+  "soft.click": {
+    "sounds": [
+      "backrooms:softclick"
+    ]
   }
 }
