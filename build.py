@@ -1,5 +1,15 @@
-import json, os, gzip, struct, zipfile, shutil, subprocess
+import json, os, gzip, struct, zipfile, shutil, subprocess, glob, builtins
+import journals
 DP='datapack'; RP='resourcepack'
+# keep the sounds of the last build: they are reused when ffmpeg or table.mp3 is not there
+OLD_SOUNDS={os.path.basename(f):builtins.open(f,'rb').read() for f in glob.glob(RP+'/assets/backrooms/sounds/*.ogg')}
+def sound(cmd):
+    src=cmd[cmd.index('-i')+1]; name=os.path.basename(cmd[-1])
+    if shutil.which('ffmpeg') and (src.startswith('aevalsrc') or os.path.exists(src)): return subprocess.run(cmd,check=True)
+    assert name in OLD_SOUNDS, f'{name}: needs ffmpeg'+('' if src.startswith('aevalsrc') else f' and {src}')
+    builtins.open(cmd[-1],'wb').write(OLD_SOUNDS[name]); print('kept the existing',name)
+def open(p,m='r'):   # same files on Windows and Linux
+    return builtins.open(p,m,encoding='utf-8',newline='\n')
 shutil.rmtree(DP,True); shutil.rmtree(RP,True)
 def put(p,c):
     os.makedirs(os.path.dirname(p),exist_ok=True)
@@ -218,9 +228,11 @@ for d in ('east','south'):
 # ---------- structures ----------
 class B(int): pass
 class D(float): pass
+class F(float): pass
 def nbt(v):
     if isinstance(v,B): return 1,struct.pack('>b',v)
     if isinstance(v,D): return 6,struct.pack('>d',v)
+    if isinstance(v,F): return 5,struct.pack('>f',v)
     if isinstance(v,int): return 3,struct.pack('>i',v)
     if isinstance(v,str): b=v.encode(); return 8,struct.pack('>H',len(b))+b
     if isinstance(v,list):
@@ -297,11 +309,12 @@ c={}
 run(c,R(2,13),[2]); run(c,[2],R(3,13)); run(c,R(3,13),[12]); run(c,[12],R(3,12))
 for y in R(4): c.pop((12,y,7))
 door(c,12,8,'east','true','dark_oak')
-run(c,[3,4,5],[3],'bookshelf',R(3)); run(c,[11],[3,4],'barrel[facing=west,open=false]',R(2))
+run(c,[3,4,5],[3],'bookshelf',R(3)); run(c,[11],[3,4],'bookshelf',R(2))
 c[(7,0,6)]=c[(8,0,6)]=c[(9,0,6)]='dark_oak_trapdoor[half=top,open=false]'
 c[(8,0,4)]='oak_stairs[facing=north,half=bottom]'; c[(11,0,11)]='potted_dead_bush'
 c[(3,3,11)]=c[(11,3,11)]=c[(6,3,3)]='cobweb'
-module('corner_office',c,[painting(5,1,11,2,'alban'),painting(3,1,8,3,'aztec')])
+ents=[painting(5,1,11,2,'alban'),painting(3,1,8,3,'aztec')]
+module('corner_office_loot',{**c,(11,0,3):'barrel[facing=west,open=false]'},ents); module('corner_office',c,ents)
 # two small offices side by side, open doorways
 c={}
 run(c,R(1,15),[3]); run(c,[1,8,14],R(4,11)); run(c,R(1,15),[11])
@@ -310,9 +323,9 @@ for x in (4,5,11,12):
 for x in (3,10):
     c[(x,0,5)]=c[(x+1,0,5)]='birch_trapdoor[half=top,open=false]'
     c[(x,0,6)]='gray_carpet'
-run(c,[7],[4,5],'barrel[facing=west,open=false]',R(2)); c[(13,0,4)]='potted_fern'; c[(2,3,4)]='cobweb'
+run(c,[7],[4,5],'bookshelf',R(2)); c[(13,0,4)]='potted_fern'; c[(2,3,4)]='cobweb'
 for x in (10,11,12): c[(x,3,4)]=pane('iron_bars','x')
-module('twin_offices',c)
+module('twin_offices_loot',{**c,(7,0,5):'barrel[facing=west,open=false]'}); module('twin_offices',c)
 # full-height cubicle bays
 c={}
 run(c,R(2,15),[7])
@@ -330,8 +343,8 @@ for x in (3,11):
     for z in (3,11): run(c,[x,x+1],[z,z+1],COL)
 c[(5,0,3)]='potted_dead_bush'; c[(5,3,4)]='cobweb'
 module('columns',c)
-c={}; run(c,[7],[7],COL); c[(8,0,7)]='barrel[facing=east,open=false]'
-module('open',c)
+c={}; run(c,[7],[7],COL)
+module('open_loot',{**c,(8,0,7):'barrel[facing=east,open=false]'}); module('open',c)
 
 def around(c,xs,ys,zs):   # clear anything that would block a prop
     for x in xs:
@@ -371,7 +384,9 @@ def structure(name,temps,y,spacing,sep,salt,step):
     j(f'worldgen/structure_set/{name}',{"structures":[{"structure":"backrooms:"+name,"weight":1}],
       "placement":{"type":"minecraft:random_spread","spacing":spacing,"separation":sep,"salt":salt}})
 # one office module in every chunk, then props, leaks and exits on top
-structure('office',[('conference',2),('hallway',3),('corner_office',3),('twin_offices',3),('cubicles',3),('partition',2),('columns',2),('open',3)],3,1,0,918273,'surface_structures')
+# the *_loot rooms have a barrel: 4 chunks in 210, about one barrel every 52 chunks
+structure('office',[('conference',20),('hallway',30),('corner_office',29),('corner_office_loot',1),('twin_offices',29),('twin_offices_loot',1),
+  ('cubicles',30),('partition',20),('columns',20),('open',28),('open_loot',2)],3,1,0,918273,'surface_structures')
 structure('clutter',[('chair',1),('desk',2),('exit_sign',1)],3,7,3,246810,'underground_decoration')
 structure('leaks',[('leak',1)],2,4,2,135791,'top_layer_modification')
 # skulls with redstone dust
@@ -384,12 +399,29 @@ for i,lines in enumerate([["","DON'T LOOK","BACK",""],["","HE IS","BEHIND YOU","
     front={"messages":[json.dumps(x) for x in lines],"color":"red","has_glowing_text":B(1)}
     template(f'warn{i}',{(0,0,0):f'spruce_sign[rotation={[0,4,8,12][i]}]'},data={(0,0,0):{"id":"minecraft:sign","front_text":front,"back_text":front,"is_waxed":B(1)}})
 # supply barrels in the open
-template('supply',{(0,0,0):'barrel[facing=up,open=false]',(1,0,0):'barrel[facing=north,open=false]'})
+template('supply',{(0,0,0):'barrel[facing=up,open=false]'})
 # dark zones: swaps a 48x48 patch of ceiling (lights included) for plain ceiling
 template('dark',{(x,0,z):'mushroom_stem' for x in range(48) for z in range(48)})
-structure('skulls',[('skull_a',1),('skull_b',1)],3,4,2,112233,'underground_decoration')
+def leather(rgb): return {"id":"minecraft:leather_%s","count":1,"components":{"minecraft:dyed_color":{"rgb":rgb}}}
+def outfit(boots,legs,chest,head=None):
+    return [{**leather(c),"id":"minecraft:leather_"+n} for n,c in (('boots',boots),('leggings',legs),('chestplate',chest))]+[{"id":"minecraft:skeleton_skull","count":1} if head is None else head]
+def rot(*a): return [F(x) for x in a]
+SIT={"Head":rot(38,0,9),"Body":rot(0,0,0),"LeftLeg":rot(-88,-14,0),"RightLeg":rot(-90,11,0),"LeftArm":rot(-24,0,-10),"RightArm":rot(-12,0,12)}
+HANG={"Head":rot(42,0,-6),"Body":rot(0,0,0),"LeftLeg":rot(0,0,-2),"RightLeg":rot(0,0,2),"LeftArm":rot(-4,0,-5),"RightArm":rot(-7,0,6)}
+def body(name,clothes,pose,y,yaw,extra,kind='armor_stand'):
+    c={(x,h,z):'air' for x in R(3) for h in R(3) for z in R(3)}; c.update(extra)
+    e={"id":"minecraft:"+kind,"Tags":["br.corpse"],"Invulnerable":B(1),"NoGravity":B(1),"Silent":B(1),"Rotation":rot(yaw,40 if kind=='skeleton' else 0),"ArmorItems":clothes}
+    if kind=='armor_stand': e.update({"Marker":B(1),"ShowArms":B(1),"NoBasePlate":B(1),"DisabledSlots":4144959,"Pose":pose})
+    else: e.update({"NoAI":B(1),"PersistenceRequired":B(1),"CanPickUpLoot":B(0),"ArmorDropChances":rot(0,0,0,0)})
+    click={"id":"minecraft:interaction","width":F(1.1),"height":F(1.25 if y<0 else 2.05),"response":B(1),"Tags":["br.click","br.body"]}
+    template(name,c,[{"pos":[D(1.5),D(y),D(1.5)],"blockPos":[1,0,1],"nbt":e},{"pos":[D(1.5),D(0),D(1.5)],"blockPos":[1,0,1],"nbt":click}])
+body('body_sit_a',outfit(0x3A2E22,0x2F3B4A,0x7A6A3A),SIT,-0.6,20,{(2,0,0):'skeleton_skull[rotation=3]',(0,0,2):dust,(1,0,2):dust})
+body('body_sit_b',outfit(0x1E1E1E,0x4A4238,0x6B2F2A),SIT,-0.6,200,{(0,0,0):'skeleton_skull[rotation=9]',(2,0,1):dust,(2,0,0):dust})
+body('body_stand',outfit(0x2B2B2B,0x39424A,0x50563F),HANG,0,70,{(2,0,2):'skeleton_skull[rotation=13]',(0,0,1):dust})
+body('body_skeleton',outfit(0x3A2E22,0x3B3B46,0x8A7B55,{}),None,0,250,{(0,0,2):'skeleton_skull[rotation=6]',(1,0,0):dust},'skeleton')
+structure('skulls',[('skull_a',1),('skull_b',1),('body_sit_a',2),('body_sit_b',2),('body_stand',1),('body_skeleton',2)],3,4,2,112233,'underground_decoration')
 structure('warnings',[(f'warn{i}',1) for i in range(4)],3,5,2,445566,'underground_decoration')
-structure('supplies',[('supply',1)],3,4,2,778899,'underground_decoration')
+structure('supplies',[('supply',1)],3,10,5,778899,'underground_decoration')   # one per 100 chunks
 structure('darkness',[('dark',1)],7,6,3,990011,'top_layer_modification')
 structure('exits',[('exit',1)],2,14,6,564738,'top_layer_modification')
 
@@ -586,11 +618,11 @@ SOUNDS={
  'phone':("0.25*(sin(2*PI*440*t)+sin(2*PI*480*t))*gt(sin(2*PI*20*t),0)*(lt(t,0.4)+between(t,0.6,1.0))",1.2,'highpass=f=300'),
  'drone':("0.45*sin(2*PI*43*t)+0.3*sin(2*PI*46*t)+0.15*sin(2*PI*65*t)",9,'afade=t=in:d=3,afade=t=out:st=5:d=4')}
 for n,(expr,dur,filt) in SOUNDS.items():
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f"aevalsrc='{expr}':d={dur}:s=44100",
-      '-af',filt,'-c:a','libvorbis',f'{RP}/assets/backrooms/sounds/{n}.ogg'],check=True)
+    sound(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f"aevalsrc='{expr}':d={dur}:s=44100",
+      '-af',filt,'-c:a','libvorbis',f'{RP}/assets/backrooms/sounds/{n}.ogg'])
 def make(n,expr,dur,filt):
-    subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f"aevalsrc='{expr}':d={dur}:s=44100",
-      '-af',filt,'-ac','1','-c:a','libvorbis',f'{RP}/assets/backrooms/sounds/{n}.ogg'],check=True)
+    sound(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f"aevalsrc='{expr}':d={dur}:s=44100",
+      '-af',filt,'-ac','1','-c:a','libvorbis',f'{RP}/assets/backrooms/sounds/{n}.ogg'])
 # soft swelling hum so each repeat fades in and out
 make('hum',"0.08*sin(2*PI*100*t)+0.035*sin(2*PI*200*t)+0.012*sin(2*PI*300*t)",8,'afade=t=in:d=2.5,afade=t=out:st=5:d=3')
 for i in range(1,5):
@@ -747,22 +779,32 @@ edit('fx/hum','~ ~ ~ 0.3 1','~ ~ ~ 0.42 1')
 def custom(name,key,model,extra={}):
     return {"minecraft:custom_data":{key:1},"minecraft:item_model":"backrooms:"+model,
             "minecraft:item_name":json.dumps(name),**extra}
-def comp(d):
-    return ','.join(f'{k}={json.dumps(v) if not isinstance(v,dict) else "{"+",".join(f"{a}:{b}" for a,b in v.items())+"}"}' for k,v in d.items())
-FL=custom("Flashlight","br_flashlight","flashlight",{"minecraft:max_stack_size":1})
+def snbt(v):
+    if isinstance(v,dict): return '{'+','.join(f'{json.dumps(a) if ":" in a else a}:{snbt(b)}' for a,b in v.items())+'}'
+    if isinstance(v,list): return '['+','.join(map(snbt,v))+']'
+    if isinstance(v,bool): return '1b' if v else '0b'
+    if isinstance(v,float): return f'{v}f'
+    return json.dumps(v)
+def comp(d): return ','.join(f'{k}={snbt(v)}' for k,v in d.items())
+FL=custom("Flashlight","br_flashlight","flashlight",{"minecraft:max_stack_size":1,"minecraft:unbreakable":{"show_in_tooltip":False}})
+# chalk is an invisible item frame that already holds an arrow: it goes on floors, walls and ceilings
+CHALK=custom("Chalk","br_chalk","chalk",{"minecraft:entity_data":{"id":"minecraft:item_frame","Invisible":True,"ItemDropChance":0.0,
+  "Tags":["br.chalk","br.newc"],"Item":{"id":"minecraft:flint","count":1,"components":{"minecraft:item_model":"backrooms:chalk_arrow"}}}})
 BT=custom("Battery","br_battery","battery")
-give=lambda d:f"give @s minecraft:flint[{comp(d)}]"
-fn('kit',give(FL)+'\n'+give(BT))
+def has(key): return f'minecraft:custom_data~{{{key}:1}}|minecraft:custom_data~{{{key}:1b}}'   # 1b: found in a barrel before v8
+give=lambda d,i='flint',n=1:f"give @s minecraft:{i}[{comp(d)}] {n}"
+fn('kit',give(FL,'carrot_on_a_stick')+'\n'+give(BT)+'\n'+give(CHALK,'item_frame',16))
 edit('fx/new_player','scoreboard players operation @s br.id = #next br.id\n','scoreboard players operation @s br.id = #next br.id\nscoreboard players set @s br.bat 2400\nscoreboard players set @s br.click 200\nfunction backrooms:kit\n')
 
 def entry(item,w,lo=1,hi=1,comps=None,damage=None):
     f=[]
     if hi>1: f.append({"function":"minecraft:set_count","count":{"type":"minecraft:uniform","min":lo,"max":hi}})
-    if comps: f.append({"function":"minecraft:set_components","components":comps})
+    # JSON numbers in a loot table turn into bytes (1b) and no longer match the checks for 1: give them as SNBT text
+    if comps: f.append({"function":"minecraft:set_components","components":{k:snbt(v) if k in ("minecraft:custom_data","minecraft:entity_data") else v for k,v in comps.items()}})
     if damage: f.append({"function":"minecraft:set_damage","damage":{"type":"minecraft:uniform","min":damage[0],"max":damage[1]}})
     return {"type":"minecraft:item","name":"minecraft:"+item,"weight":w,"functions":f}
 j('loot_table/barrel',{"type":"minecraft:chest","pools":[{"rolls":{"type":"minecraft:uniform","min":2,"max":4},"entries":[
-  entry('flint',20,1,2,BT),entry('flint',4,comps=FL),
+  entry('flint',20,1,2,BT),entry('carrot_on_a_stick',4,comps=FL),entry('item_frame',8,4,8,CHALK),
   entry('bread',14,1,3),entry('apple',8,1,2),entry('dried_kelp',8,2,5),entry('cooked_cod',6,1,2),
   entry('honey_bottle',5,comps={"minecraft:item_name":json.dumps("Almond Water")}),
   entry('wooden_sword',6,damage=(0.3,0.9)),entry('stone_sword',4,damage=(0.3,0.8)),entry('stone_axe',4,damage=(0.3,0.8)),
@@ -771,7 +813,7 @@ j('loot_table/barrel',{"type":"minecraft:chest","pools":[{"rolls":{"type":"minec
 
 # flashlight: a light block follows the spot you look at
 edit('fx/tick','function backrooms:stalk/player\n','function backrooms:stalk/player\nfunction backrooms:light/player\nscoreboard players remove @s br.click 1\nexecute if score @s br.click matches ..0 run function backrooms:fx/softclick\n') if 'function backrooms:stalk/player\n' in open(NS+'/function/fx/tick.mcfunction').read() else None
-FLP='*[minecraft:custom_data~{br_flashlight:1}]'
+FLP=f'*[{has("br_flashlight")}]'
 fn('light/player',f"""
 tag @s add br.me
 scoreboard players operation #me br.m = @s br.id
@@ -785,7 +827,7 @@ execute if score #on br.m matches 0 as @e[type=marker,tag=br.light] if score @s 
 tag @s remove br.me
 """)
 fn('light/reload',"""
-execute store result score #got br.m run clear @s *[minecraft:custom_data~{br_battery:1}] 1
+execute store result score #got br.m run clear @s *[minecraft:custom_data~{br_battery:1}|minecraft:custom_data~{br_battery:1b}] 1
 execute if score #got br.m matches 1.. run scoreboard players set @s br.bat 2400
 execute if score #got br.m matches 1.. run playsound minecraft:block.lever.click player @s ~ ~ ~ 0.6 1.4
 execute if score #got br.m matches 0 run title @s actionbar {"text":"Battery empty","color":"red"}
@@ -837,12 +879,12 @@ playsound backrooms:soft.click ambient @s ~ ~2 ~ 0.35 1
 # glowing eyes and the sound that makes you turn around
 def eye(tag):
     return ('summon block_display ~ ~ ~ {Tags:["br.eye","br.newe","'+tag+'"],block_state:{Name:"minecraft:white_concrete"},brightness:{sky:15,block:15},'
-            'transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.035f,-0.02f,-0.02f],scale:[0.07f,0.04f,0.04f]}}')
+            'transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.07f,-0.034f,-0.01f],scale:[0.14f,0.068f,0.02f]}}')
 p=NS+'/function/stalk/appear.mcfunction'
 open(p,'a').write(eye('br.eye_l')+'\n'+eye('br.eye_r')+'\nscoreboard players operation @e[type=block_display,tag=br.newe] br.id = #me br.m\ntag @e[type=block_display,tag=br.newe] remove br.newe\nfunction backrooms:stalk/eyes\nplaysound backrooms:stalker.drop ambient @a[tag=br.me] ~ ~1 ~ 2 1\n')
 fn('stalk/eyes',"""
-execute rotated ~ 0 as @e[type=block_display,tag=br.eye_l] if score @s br.id = #me br.m run tp @s ^0.12 ^1.71 ^0.31 ~ ~
-execute rotated ~ 0 as @e[type=block_display,tag=br.eye_r] if score @s br.id = #me br.m run tp @s ^-0.12 ^1.71 ^0.31 ~ ~
+execute rotated ~ 0 as @e[type=block_display,tag=br.eye_l] if score @s br.id = #me br.m run tp @s ^0.148 ^1.7 ^0.3 ~ ~
+execute rotated ~ 0 as @e[type=block_display,tag=br.eye_r] if score @s br.id = #me br.m run tp @s ^-0.148 ^1.7 ^0.3 ~ ~
 """)
 edit('stalk/watch','feet\n','feet\nexecute at @s run function backrooms:stalk/eyes\n')
 edit('stalk/vanish','kill @s\n','execute as @e[type=block_display,tag=br.eye] if score @s br.id = #me br.m run kill @s\nkill @s\n')
@@ -869,11 +911,456 @@ def batt(d):
     d.rectangle((5,3,10,14),fill=(70,72,80,255)); d.rectangle((5,3,10,7),fill=(210,160,50,255)); d.rectangle((7,1,8,2),fill=(190,190,195,255))
 put_img('flashlight',torch); put_img('battery',batt)
 snd=RP+'/assets/backrooms/sounds'
-subprocess.run(['ffmpeg','-loglevel','error','-y','-i','table.mp3','-ac','1','-ar','44100','-c:a','libvorbis',snd+'/drop.ogg'],check=True)
+sound(['ffmpeg','-loglevel','error','-y','-i','table.mp3','-ac','1','-ar','44100','-c:a','libvorbis',snd+'/drop.ogg'])
 make('softclick',"0.5*(random(0)-0.5)*exp(-220*t)+0.4*sin(2*PI*240*t)*exp(-90*t)",0.12,'lowpass=f=1400')
 sj=json.load(open(RP+'/assets/backrooms/sounds.json'))
 sj['stalker.drop']={"sounds":["backrooms:drop"]}; sj['soft.click']={"sounds":["backrooms:softclick"]}
 put(RP+'/assets/backrooms/sounds.json',sj)
+# ---------- v8: flashlight switch, chalk, explorers and journals, beacons, bolder Steve, bodies ----------
+def add(n,s):
+    with open(f'{NS}/function/{n}.mcfunction','a') as f: f.write(s.strip()+'\n')
+edit('load','[Backrooms v7]','[Backrooms v8]')
+edit('load','scoreboard objectives add br.cfg dummy\n','scoreboard objectives add br.cfg dummy\n'+''.join(f'scoreboard objectives add br.{n} {c}\n' for n,c in (
+  ('on','dummy'),('use','minecraft.used:minecraft.carrot_on_a_stick'),('ucd','dummy'),('kit','dummy'),('bid','dummy'),('dead','deathCount'))))
+add('load','\n'.join(f'execute unless score {h} br.cfg matches 0.. run scoreboard players set {h} br.cfg 0'
+    for h in ['#setup','#epoch','#found','#lit','#lit0','#lit1','#lit2','#lit3'])+'''
+scoreboard players set #16 br.m 16
+scoreboard players set #-1 br.m -1
+scoreboard players set #360 br.m 360
+scoreboard players set #45 br.m 45
+schedule function backrooms:second 20t replace''')
+add('tick','''
+execute as @a[scores={br.dead=1..}] run function backrooms:death/check
+execute as @e[type=interaction,tag=br.click] if data entity @s interaction at @s run function backrooms:click
+execute as @e[type=item_frame,tag=br.newc] at @s run function backrooms:chalk/new
+execute as @e[type=item_frame,tag=br.chalk] unless data entity @s Item run kill @s
+''')
+fn('second','''
+schedule function backrooms:second 20t replace
+execute as @a if data entity @s Inventory[0] run function backrooms:light/old
+scoreboard players add #pulse br.m 1
+execute if score #pulse br.m matches 4.. run scoreboard players set #pulse br.m 0
+execute as @e[type=marker,tag=br.site] unless score @s br.bid = #epoch br.cfg at @s run function backrooms:escape/old
+execute if score #setup br.cfg matches 1 run function backrooms:escape/sites with storage backrooms:map
+execute as @e[type=skeleton,tag=br.corpse,tag=!br.ok] run function backrooms:body/skeleton
+''')
+# what was right-clicked?
+fn('click','''
+execute on target run tag @s add br.who
+data remove entity @s interaction
+execute if entity @s[tag=br.beacon] run function backrooms:escape/touch
+execute if entity @s[tag=br.body] run function backrooms:body/search
+tag @a[tag=br.who] remove br.who
+''')
+
+# --- flashlight: right-click on, right-click off. The item counts its own right-clicks (carrot on a stick)
+NEWFL=f"minecraft:carrot_on_a_stick[{comp(FL)}]"; OLDFL=f'minecraft:flint[{has("br_flashlight")}]'
+SLOTS=[f'hotbar.{i}' for i in range(9)]+[f'inventory.{i}' for i in range(27)]+['weapon.offhand']
+fn('light/old',f'''
+# flashlights from v7 and older become the new kind, in the same slot
+execute store result score #old br.m run clear @s {OLDFL} 0
+execute if score #old br.m matches 1.. run function backrooms:light/replace
+''')
+fn('light/replace','\n'.join(f'execute if items entity @s {s} {OLDFL} run item replace entity @s {s} with {NEWFL}' for s in SLOTS)+f'''
+execute store result score #old br.m run clear @s {OLDFL}
+execute if score #old br.m matches 1.. run give @s {NEWFL}
+''')
+fn('light/player',f"""
+tag @s add br.me
+scoreboard players operation #me br.m = @s br.id
+scoreboard players set #held br.m 0
+execute if items entity @s weapon.mainhand {FLP} run scoreboard players set #held br.m 1
+execute if items entity @s weapon.offhand {FLP} run scoreboard players set #held br.m 1
+execute if score @s br.ucd matches 1.. run scoreboard players remove @s br.ucd 1
+execute if score @s br.use matches 1.. run function backrooms:light/click
+scoreboard players set #on br.m 0
+execute if score #held br.m matches 1 if score @s br.on matches 1 run scoreboard players set #on br.m 1
+execute if score #on br.m matches 1 if score @s br.bat matches ..0 run function backrooms:light/reload
+execute if score #on br.m matches 1 run function backrooms:light/on
+execute if score #on br.m matches 0 as @e[type=marker,tag=br.light] if score @s br.id = #me br.m at @s run function backrooms:light/remove
+tag @s remove br.me
+""")
+# holding the button clicks every 4 ticks, so clicks closer than 6 ticks count as one
+fn('light/click',"""
+scoreboard players set @s br.use 0
+execute if score @s br.ucd matches 1.. run return run scoreboard players set @s br.ucd 6
+scoreboard players set @s br.ucd 6
+execute unless score #held br.m matches 1 run return fail
+execute if score @s br.on matches 1 run return run function backrooms:light/off
+scoreboard players set @s br.on 1
+playsound minecraft:block.lever.click player @a[distance=..12] ~ ~ ~ 0.5 1.6
+""")
+fn('light/off',"""
+scoreboard players set @s br.on 0
+title @s actionbar ""
+playsound minecraft:block.lever.click player @a[distance=..12] ~ ~ ~ 0.5 1.2
+""")
+fn('light/reload',"""
+execute store result score #got br.m run clear @s *[minecraft:custom_data~{br_battery:1}|minecraft:custom_data~{br_battery:1b}] 1
+execute if score #got br.m matches 1.. run scoreboard players set @s br.bat 2400
+execute if score #got br.m matches 1.. run return run playsound minecraft:block.lever.click player @s ~ ~ ~ 0.6 1.4
+scoreboard players set @s br.on 0
+scoreboard players set #on br.m 0
+title @s actionbar {"text":"Battery empty","color":"red"}
+playsound minecraft:block.lever.click player @s ~ ~ ~ 0.5 0.8
+""")
+
+# --- chalk: the arrow starts out pointing where you look; right-click a mark to turn it, hit it to rub it out
+fn('chalk/new','''
+tag @s remove br.newc
+playsound minecraft:block.calcite.place player @a[distance=..12] ~ ~ ~ 0.6 1.6
+execute unless data entity @s {Facing:1b} unless data entity @s {Facing:0b} run return 0
+execute store result score #a br.m run data get entity @p[gamemode=!spectator] Rotation[0]
+# floor: rotation 0 is north, then clockwise. Ceiling: rotation 0 is south, the other way round.
+execute if data entity @s {Facing:1b} run scoreboard players add #a br.m 180
+execute if data entity @s {Facing:0b} run scoreboard players operation #a br.m *= #-1 br.m
+scoreboard players add #a br.m 22
+scoreboard players operation #a br.m %= #360 br.m
+scoreboard players operation #a br.m /= #45 br.m
+execute store result entity @s ItemRotation byte 1 run scoreboard players get #a br.m
+''')
+fn('upgrade','scoreboard players set @s br.kit 8\n'+give(CHALK,'item_frame',16)+'''
+tellraw @s {"text":"There is a piece of chalk in your pocket. Use it on a floor or a wall to leave an arrow.","color":"gray","italic":true}''')
+edit('fx/new_player','function backrooms:kit\n','function backrooms:kit\nscoreboard players set @s br.kit 8\nscoreboard players set @s br.on 0\n')
+add('fx/tick','execute unless score @s br.kit matches 8.. run function backrooms:upgrade\nexecute unless score #setup br.cfg matches 1 run function backrooms:escape/setup')
+
+# --- where things are. Worked out once, the first time somebody enters the Backrooms, and kept in br.cfg and backrooms:map
+C=journals.COLOURS; DIRS=['north','east','south','west']
+O='scoreboard players operation'
+fn('escape/setup','''
+scoreboard players set #setup br.cfg 1
+execute store result score #rx br.cfg run data get entity @s Pos[0]
+execute store result score #rz br.cfg run data get entity @s Pos[2]
+'''+''.join(f'''{O} #r{a} br.cfg /= #16 br.m
+execute store result score #off br.m run random value 4..6
+execute store result score #neg br.m run random value 0..1
+execute if score #neg br.m matches 1 run {O} #off br.m *= #-1 br.m
+{O} #r{a} br.cfg += #off br.m
+{O} #r{a} br.cfg *= #16 br.m
+execute store result storage backrooms:map r{a} int 1 run scoreboard players get #r{a} br.cfg
+{O} #bell br.m = #r{a} br.cfg
+scoreboard players add #bell br.m 8
+execute store result storage backrooms:map bell_{a} int 1 run scoreboard players get #bell br.m
+''' for a in 'xz')+'\n'.join(f'scoreboard players set #used{d} br.m 0' for d in range(4))+'\n'
+ +'\n'.join(f'function backrooms:escape/place {{i:{i},c:"{c}"}}' for i,c in enumerate(C))+'''
+data modify storage backrooms:map blue_x set from storage backrooms:map red_w
+''')
+# one beacon: a wing nobody else has, 5-8 chunks into it, then 2-4 chunks to one side
+fn('escape/place','''
+function backrooms:escape/pick_wing
+execute store result score #f br.m run random value 5..8
+execute store result score #s br.m run random value 2..4
+execute store result score #t br.m run random value 0..1
+scoreboard players operation #f br.m *= #16 br.m
+scoreboard players operation #s br.m *= #16 br.m
+$execute store result storage backrooms:map $(c)_f int 1 run scoreboard players get #f br.m
+$execute store result storage backrooms:map $(c)_s int 1 run scoreboard players get #s br.m
+'''+'\n'.join(f'$execute if score #d br.m matches {d} run data modify storage backrooms:map $(c)_w set value "{n}"' for d,n in enumerate(DIRS))+'''
+execute store result score #ns br.m if score #d br.m matches 0
+execute if score #d br.m matches 2 run scoreboard players set #ns br.m 1
+$execute if score #ns br.m matches 1 if score #t br.m matches 0 run data modify storage backrooms:map $(c)_t set value "west"
+$execute if score #ns br.m matches 1 if score #t br.m matches 1 run data modify storage backrooms:map $(c)_t set value "east"
+$execute if score #ns br.m matches 0 if score #t br.m matches 0 run data modify storage backrooms:map $(c)_t set value "north"
+$execute if score #ns br.m matches 0 if score #t br.m matches 1 run data modify storage backrooms:map $(c)_t set value "south"
+# north and west are the negative directions
+execute if score #d br.m matches 0 run scoreboard players operation #f br.m *= #-1 br.m
+execute if score #d br.m matches 3 run scoreboard players operation #f br.m *= #-1 br.m
+execute if score #t br.m matches 0 run scoreboard players operation #s br.m *= #-1 br.m
+scoreboard players operation #px br.m = #rx br.cfg
+scoreboard players operation #pz br.m = #rz br.cfg
+execute if score #ns br.m matches 1 run scoreboard players operation #pz br.m += #f br.m
+execute if score #ns br.m matches 1 run scoreboard players operation #px br.m += #s br.m
+execute if score #ns br.m matches 0 run scoreboard players operation #px br.m += #f br.m
+execute if score #ns br.m matches 0 run scoreboard players operation #pz br.m += #s br.m
+$execute store result storage backrooms:map x$(i) int 1 run scoreboard players get #px br.m
+$execute store result storage backrooms:map z$(i) int 1 run scoreboard players get #pz br.m
+''')
+fn('escape/pick_wing','execute store result score #d br.m run random value 0..3\n'
+ +'\n'.join(f'execute if score #d br.m matches {d} if score #used{d} br.m matches 1 run return run function backrooms:escape/pick_wing' for d in range(4))+'\n'
+ +'\n'.join(f'execute if score #d br.m matches {d} run scoreboard players set #used{d} br.m 1' for d in range(4)))
+
+# --- the five special rooms. Each fills one chunk and is put in place when a player comes near,
+# so they also appear in a level that was generated before v8, and come back if the level folder is deleted.
+def grid_floor(): return {(x,0,z):'dripstone_block' if x%4==0 and z%4==0 else 'light_gray_terracotta' for x in R(16) for z in R(16)}
+def shell(lights):
+    c=grid_floor(); c.update({(x,y,z):'air' for x in R(16) for y in R(1,5) for z in R(16)}); c.update({(x,5,z):'mushroom_stem' for x in R(16) for z in R(16)})
+    if lights: c.update({(x,5,z):'ochre_froglight' for x in (3,4,11,12) for z in (3,11)})
+    return c
+def ring(c,a,b,gaps,top):   # a square wall with doorways
+    for x in R(a,b+1):
+        for z in R(a,b+1):
+            if x in (a,b) or z in (a,b):
+                for y in R(1,5): c[(x,y,z)]='cut_sandstone' if y==1 else WALL
+    for x,z in gaps:
+        for y in R(1,top+1): c[(x,y,z)]='air'
+def sign(word,colour='black'):
+    f=lambda w:{"messages":[json.dumps(x) for x in ('',w,'','')],"color":colour,"has_glowing_text":B(1)}
+    return {"id":"minecraft:sign","front_text":f(word),"back_text":f(''),"is_waxed":B(1)}
+c=shell(True); ring(c,1,14,[(x,z) for x in R(6,10) for z in (1,14)]+[(x,z) for z in R(6,10) for x in (1,14)],3); data={}
+for pos,facing,word in (((7,4,2),'south','NORTH'),((8,4,2),'south','WING'),((8,4,13),'north','SOUTH'),((7,4,13),'north','WING'),
+                        ((13,4,7),'west','EAST'),((13,4,8),'west','WING'),((2,4,8),'east','WEST'),((2,4,7),'east','WING')):
+    c[pos]=f'birch_wall_sign[facing={facing}]'; data[pos]=sign(word)
+for x in R(5,11):
+    c[(x,1,8)]='dark_oak_planks'
+    for y in R(1,5):
+        for z in (4,5): c[(x,y,z)]='cut_sandstone' if y==1 else WALL
+SQUARE=[5,6,9,10]                      # the four dark squares, left to right: red, yellow, green, blue
+for x in SQUARE: c[(x,3,5)]='gray_concrete'
+c[(8,2,8)]='bell[attachment=floor,facing=south]'; c[(5,2,8)]='potted_dead_bush'; c[(7,1,7)]='oak_stairs[facing=south,half=bottom]'
+template('reception',c,data=data,size=[16,6,16])
+for n in C:
+    c=shell(False); ring(c,3,12,[(x,z) for x in (7,8) for z in (3,12)]+[(x,8) for x in (3,12)],2)
+    c[(8,1,8)]='polished_blackstone_bricks'; c[(8,2,8)]=n+'_stained_glass'
+    for x,z in ((7,8),(9,8),(8,7),(8,9)): c[(x,1,z)]=n+'_carpet'
+    c[(4,4,4)]=c[(11,4,11)]='cobweb'
+    template('beacon_'+n,c,size=[16,6,16])
+
+fn('escape/sites','$execute in backrooms:level0 positioned $(rx) 1 $(rz) if loaded ~ ~ ~ run function backrooms:escape/site {room:"reception"}\n'
+ +'\n'.join(f'$execute in backrooms:level0 positioned $(x{i}) 1 $(z{i}) if loaded ~ ~ ~ run function backrooms:escape/site {{room:"{n}"}}\n'
+            f'$execute if score #pulse br.m matches 0 in backrooms:level0 positioned $(x{i}) 1 $(z{i}) positioned ~8 ~1 ~8 run playsound minecraft:block.beacon.ambient ambient @a[distance=..30] ~ ~ ~ 1.8 0.6' for i,n in enumerate(C)))
+fn('escape/site','''
+scoreboard players set #ok br.m 0
+execute as @e[type=marker,tag=br.site,distance=..1.5] if score @s br.bid = #epoch br.cfg run scoreboard players set #ok br.m 1
+$execute if score #ok br.m matches 0 unless entity @a[dx=15,dy=6,dz=15] run function backrooms:escape/build/$(room)
+$execute as @e[type=marker,tag=br.site,distance=..1.5] unless score @s br.seen = #lit br.cfg run function backrooms:escape/show/$(room)
+''')
+build='''
+kill @e[type=marker,tag=br.site,distance=..1.5]
+kill @e[type=painting,dx=15,dy=6,dz=15]
+kill @e[type=block_display,tag=br.glow,dx=15,dy=6,dz=15]
+kill @e[type=interaction,tag=br.beacon,dx=15,dy=6,dz=15]
+place template backrooms:%s ~ ~ ~
+summon marker ~ ~ ~ {Tags:["br.site","br.news"]}
+'''
+new='''scoreboard players operation @e[tag=br.news,distance=..24] br.bid = #epoch br.cfg
+scoreboard players set @e[type=marker,tag=br.news,distance=..1.5] br.seen -1
+tag @e[tag=br.news,distance=..24] remove br.news
+'''
+def glow(block,size,tag='br.glow'):   # a block drawn at full brightness, centred on where it is summoned
+    return ('summon block_display ~ ~ ~ {Tags:["'+tag+'"],block_state:{Name:"minecraft:'+block+'"},brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],'
+            f'translation:[{-size[0]/2}f,0f,{-size[2]/2}f],scale:[{size[0]}f,{size[1]}f,{size[2]}f]}}}}')
+fn('escape/build/reception',build%'reception'+new)
+fn('escape/show/reception','scoreboard players operation @s br.seen = #lit br.cfg\nkill @e[type=block_display,tag=br.glow,dx=15,dy=6,dz=15]\n'
+ +'\n'.join(f'execute if score #lit{i} br.cfg matches 0 run setblock ~{x} ~3 ~5 minecraft:gray_concrete\nexecute if score #lit{i} br.cfg matches 1 run setblock ~{x} ~3 ~5 minecraft:{n}_concrete\n'
+            f'execute if score #lit{i} br.cfg matches 1 positioned ~{x} ~2.95 ~5 run {glow(n+"_concrete",(1.02,1.1,1.02))}' for i,(n,x) in enumerate(zip(C,SQUARE)))
+ +'\nexecute if score #lit br.cfg matches 4.. run function backrooms:escape/open_door')
+fn('escape/open_door','''
+fill ~6 ~1 ~4 ~9 ~4 ~4 minecraft:black_concrete
+fill ~7 ~1 ~5 ~8 ~3 ~5 minecraft:air
+fill ~7 ~ ~5 ~8 ~ ~5 minecraft:reinforced_deepslate
+''')
+for i,n in enumerate(C):
+    fn('escape/build/'+n,build%('beacon_'+n)+f'summon interaction ~8 ~1 ~8 {{Tags:["br.click","br.beacon","br.c{i}","br.news"],width:1.3f,height:2.15f,response:1b}}\n'+new)
+    fn('escape/show/'+n,f'scoreboard players operation @s br.seen = #lit br.cfg\nkill @e[type=block_display,tag=br.glow,dx=15,dy=6,dz=15]\n'
+       f'execute if score #lit{i} br.cfg matches 0 run setblock ~8 ~1 ~8 minecraft:polished_blackstone_bricks\n'
+       f'execute if score #lit{i} br.cfg matches 1 run setblock ~8 ~1 ~8 minecraft:beacon\n'
+       f'execute if score #lit{i} br.cfg matches 1 positioned ~8 ~3 ~8 run {glow(n+"_stained_glass",(0.4,2.0,0.4))}')
+
+# --- lighting a beacon. br.cfg #lit0..#lit3 and #lit are the server's memory
+fn('escape/touch','''
+execute unless score @s br.bid = #epoch br.cfg run return run kill @s
+scoreboard players set #already br.m 0
+'''+'\n'.join(f'execute if entity @s[tag=br.c{i}] if score #lit{i} br.cfg matches 1 run scoreboard players set #already br.m 1' for i in range(4))+'''
+execute if score #already br.m matches 1 run return run tellraw @a[tag=br.who] {"text":"It is already burning. The glass is warm.","color":"gray","italic":true}
+execute store result score #got br.m run clear @a[tag=br.who,limit=1] *[minecraft:custom_data~{br_battery:1}|minecraft:custom_data~{br_battery:1b}] 1
+execute if score #got br.m matches 0 run playsound minecraft:block.dispenser.fail block @a[distance=..12] ~ ~ ~ 0.8 0.6
+execute if score #got br.m matches 0 run return run tellraw @a[tag=br.who] {"text":"No power. There is a slot in the base, about the size of a battery.","color":"gray","italic":true}
+'''+'\n'.join(f'execute if entity @s[tag=br.c{i}] run function backrooms:escape/light {{i:{i},name:"{n.upper()}",colour:"{n}"}}' for i,n in enumerate(C)))
+fn('escape/light','''
+$scoreboard players set #lit$(i) br.cfg 1
+'''+f'{O} #lit br.cfg = #lit0 br.cfg\n'+'\n'.join(f'{O} #lit br.cfg += #lit{i} br.cfg' for i in (1,2,3))+'''
+$tellraw @a ["",{"text":"[Backrooms] ","color":"yellow"},{"selector":"@a[tag=br.who]"}," lit the ",{"text":"$(name)","color":"$(colour)","bold":true}," beacon. (",{"score":{"name":"#lit","objective":"br.cfg"}},"/4)"]
+execute if score #lit br.cfg matches ..3 run tellraw @a[predicate=backrooms:inside] {"text":"Somewhere behind you, somebody takes one step closer.","color":"dark_gray","italic":true}
+execute if score #lit br.cfg matches 4.. run function backrooms:escape/all_lit
+playsound minecraft:block.beacon.activate ambient @a ~ ~ ~ 3 0.7
+execute as @a[predicate=backrooms:inside] at @s run playsound backrooms:deep.drone ambient @s ~ ~ ~ 1.5 0.8
+execute as @a[predicate=backrooms:inside] store result score @s br.stk run random value 60..240
+function backrooms:escape/sites with storage backrooms:map
+''')
+fn('escape/all_lit','''
+tellraw @a ["",{"text":"[Backrooms] ","color":"yellow"},{"text":"All four beacons are burning. In the Reception, behind the desk, a door is open.","color":"gold"}]
+execute as @a[predicate=backrooms:inside] at @s run playsound minecraft:block.end_portal.spawn ambient @s ~ ~ ~ 0.6 0.5
+''')
+j('predicate/inside',{"condition":"minecraft:location_check","predicate":{"dimension":"backrooms:level0"}})
+fn('escape/reset','''
+# new beacon positions, all beacons off, journals start again. The next player inside decides where the centre is.
+scoreboard players add #epoch br.cfg 1
+scoreboard players set #setup br.cfg 0
+scoreboard players set #found br.cfg 0
+scoreboard players set #lit br.cfg 0
+'''+'\n'.join(f'scoreboard players set #lit{i} br.cfg 0' for i in range(4))+'''
+tellraw @a ["",{"text":"[Backrooms] ","color":"yellow"},"The beacons went out. The rooms have moved."]
+''')
+
+# a room left over from before a reset goes dark as soon as it is loaded: no beacon, no bell, door walled up
+fn('escape/old','''
+kill @e[type=block_display,tag=br.glow,dx=15,dy=6,dz=15]
+kill @e[type=interaction,tag=br.beacon,dx=15,dy=6,dz=15]
+execute if block ~8 ~1 ~8 minecraft:beacon run setblock ~8 ~1 ~8 minecraft:polished_blackstone_bricks
+execute if block ~8 ~2 ~8 minecraft:bell run setblock ~8 ~2 ~8 minecraft:air
+execute if block ~7 ~ ~5 minecraft:reinforced_deepslate run fill ~7 ~ ~5 ~8 ~3 ~5 minecraft:black_concrete
+kill @s
+''')
+
+# --- PLACEHOLDER: the way to the next level
+add('player/tick','execute if dimension backrooms:level0 unless score @s br.cd matches 1.. if block ~ ~-0.5 ~ minecraft:reinforced_deepslate run function backrooms:next_level/enter')
+fn('next_level/enter','''
+# =====================================================================
+# PLACEHOLDER: the next level goes here.
+# Runs as and at a player who steps through the door behind the Reception
+# desk, once all four beacons are lit.
+# When the next dimension exists (data/backrooms/dimension/level1.json),
+# replace everything below with something like:
+#   scoreboard players set @s br.cd 100
+#   execute in backrooms:level1 run tp @s 0 2 0
+# =====================================================================
+scoreboard players set @s br.cd 60
+effect give @s minecraft:blindness 2 0 true
+title @s times 10 50 20
+title @s subtitle {"text":"This level is not built yet.","color":"gray"}
+title @s title {"text":"LEVEL 1","color":"yellow"}
+playsound backrooms:deep.drone ambient @s ~ ~ ~ 1.5 0.6
+tp @s ~ ~ ~3
+''')
+
+# --- dead explorers
+J=journals.JOURNALS; journals.check()
+j('loot_table/explorer',{"type":"minecraft:chest","pools":[
+  {"rolls":1,"entries":[entry('flint',1,1,2,BT)]},
+  {"rolls":{"type":"minecraft:uniform","min":2,"max":3},"entries":[
+    entry('item_frame',8,4,10,CHALK),entry('carrot_on_a_stick',2,comps=FL),
+    entry('bread',8,1,2),entry('dried_kelp',6,2,5),entry('apple',5),entry('honey_bottle',6,comps={"minecraft:item_name":json.dumps("Almond Water")}),
+    entry('string',4,1,3),entry('paper',4,1,3),entry('wooden_sword',3,damage=(0.1,0.5)),entry('stone_axe',2,damage=(0.1,0.5)),entry('iron_sword',1,damage=(0.1,0.4))]}]})
+fn('body/skeleton','tag @s add br.ok\nitem replace entity @s weapon.mainhand with air\nitem replace entity @s weapon.offhand with air')
+fn('body/search',f'''
+playsound minecraft:item.armor.equip_leather player @a[distance=..12] ~ ~ ~ 1 0.6
+execute if entity @s[tag=br.player] run return run function backrooms:body/player
+# the first {len(J)} bodies found on this server are the {len(J)} explorers, in order; after that, some carry a torn copy
+execute if score #found br.cfg matches ..{len(J)} run scoreboard players add #found br.cfg 1
+scoreboard players operation #j br.m = #found br.cfg
+scoreboard players set #gen br.m 0
+execute if score #found br.cfg matches {len(J)+1}.. run function backrooms:body/copy
+'''+'\n'.join(f'execute if score #j br.m matches {i} facing entity @a[tag=br.who,limit=1] feet rotated ~ 0 positioned ^ ^ ^0.8 run function backrooms:journal/j{i} with storage backrooms:map' for i in range(1,len(J)+1))+'''
+execute if score #j br.m matches 0 run tellraw @a[tag=br.who] {"text":"You search the body. No name. No papers.","color":"gray","italic":true}
+execute facing entity @a[tag=br.who,limit=1] feet rotated ~ 0 positioned ^ ^ ^0.8 run loot spawn ~ ~0.6 ~ loot backrooms:explorer
+kill @s
+''')
+fn('body/copy',f'''
+scoreboard players set #gen br.m 3
+execute store result score #j br.m run random value 1..{len(J)*2}
+execute if score #j br.m matches {len(J)+1}.. run scoreboard players set #j br.m 0
+''')
+q=lambda s:"'"+s.replace('\\','\\\\').replace("'","\\'")+"'"
+for i,b in enumerate(J,1):
+    book=lambda gen:('$summon item ~ ~0.6 ~ {PickupDelay:10,Age:-32768s,Item:{id:"minecraft:written_book",count:1,components:{"minecraft:written_book_content":{title:'+q(b['title'])+',author:'+q(b['author'])+f',generation:{gen},pages:['
+        +','.join(q(json.dumps(p)) for p in b['pages'])+']}}}}')
+    s=f'''execute if score #j br.m matches {i} if score #gen br.m matches 0 run tellraw @a[tag=br.who] {json.dumps(["",{"text":"You search the body. The name tag says ","color":"gray","italic":True},{"text":b['author'],"color":"white"},{"text":f", {b['role']}.","color":"gray","italic":True}])}
+execute if score #gen br.m matches 3 run tellraw @a[tag=br.who] {json.dumps({"text":f"You search the body. In a pocket: a torn copy of a journal. {b['author']} wrote it.","color":"gray","italic":True})}
+$execute if score #gen br.m matches 0 run {book(0)[1:]}
+$execute if score #gen br.m matches 3 run {book(3)[1:]}
+'''
+    if b['author']=='Ines Moreau':
+        s+='''$summon item ~ ~0.6 ~ {PickupDelay:10,Age:-32768s,Item:{id:"minecraft:compass",count:1,components:{"minecraft:custom_name":'{"text":"Ines\\'s Compass","italic":false}',"minecraft:lodestone_tracker":{target:{dimension:"backrooms:level0",pos:[I;$(bell_x),3,$(bell_z)]},tracked:false}}}}\n'''
+    if b['author']=='Corin Vale':
+        s+='execute if score #gen br.m matches 0 run summon item ~ ~0.6 ~ {PickupDelay:10,Age:-32768s,Item:{id:"minecraft:flint",count:5,components:{'+','.join(f'{json.dumps(k)}:{snbt(v)}' for k,v in BT.items())+'}}}\n'
+    # the game refuses a $ line that has nothing to fill in
+    fn(f'journal/j{i}','\n'.join(l[1:] if l[:1]=='$' and '$(' not in l else l for l in s.split('\n')))
+
+# --- a player who dies in the Backrooms leaves a body that holds everything they dropped
+fn('death/check','''
+scoreboard players set @s br.dead 0
+execute unless data entity @s {LastDeathLocation:{dimension:"backrooms:level0"}} run return 0
+'''+'\n'.join(f'execute store result storage backrooms:tmp d{a} int 1 run data get entity @s LastDeathLocation.pos[{i}]' for i,a in enumerate('xyz'))+'''
+tag @s add br.victim
+scoreboard players set @s br.on 0
+function backrooms:death/at with storage backrooms:tmp
+tag @s remove br.victim
+''')
+fn('death/at','$execute in backrooms:level0 positioned $(dx) $(dy) $(dz) if loaded ~ ~ ~ run function backrooms:death/body')
+# only the drops of a death have a pickup delay of 40 and no thrower. Each item moves into the body in one step:
+# the entity is removed only if the copy worked, so nothing can be lost or doubled.
+fn('death/body','''
+summon marker ~ ~ ~ {Tags:["br.pack","br.fresh"],data:{items:[]}}
+execute as @e[type=item,distance=..5] run function backrooms:death/collect
+function backrooms:death/fall
+''')
+fn('death/collect','''
+execute store result score #pd br.m run data get entity @s PickupDelay
+execute unless score #pd br.m matches 30..40 run return 0
+execute if data entity @s Thrower run return 0
+execute store success score #ok br.m run data modify entity @e[type=marker,tag=br.fresh,limit=1] data.items append from entity @s Item
+execute if score #ok br.m matches 1 run kill @s
+''')
+# the body lies on the floor even if the player died in mid-air
+fn('death/fall',f'''
+execute if block ~ ~-1 ~ #backrooms:clear if entity @e[type=marker,tag=br.fresh,distance=..12] positioned ~ ~-1 ~ run return run function backrooms:death/fall
+tp @e[type=marker,tag=br.fresh] ~ ~ ~
+summon armor_stand ~ ~-0.6 ~ {{Tags:["br.corpse","br.fresh"],Invulnerable:1b,NoGravity:1b,Marker:1b,ShowArms:1b,NoBasePlate:1b,DisabledSlots:4144959,ArmorItems:[{item('leather_boots',0x2B2B2B)},{item('leather_leggings',0x33363F)},{item('leather_chestplate',0x5A4A3A)},{{}}],Pose:{{Head:[38f,0f,9f],LeftLeg:[-88f,-14f,0f],RightLeg:[-90f,11f,0f],LeftArm:[-24f,0f,-10f],RightArm:[-12f,0f,12f]}}}}
+loot replace entity @e[type=armor_stand,tag=br.fresh,limit=1] armor.head loot backrooms:head
+execute rotated as @s rotated ~ 0 as @e[type=armor_stand,tag=br.fresh] run tp @s ~ ~-0.6 ~ ~ ~
+setblock ~ ~ ~ {dust.replace('[','[').replace('redstone_wire','minecraft:redstone_wire')} keep
+execute if data entity @e[type=marker,tag=br.fresh,limit=1] data.items[0] run summon interaction ~ ~ ~ {{Tags:["br.click","br.body","br.player"],width:1.1f,height:1.25f,response:1b}}
+execute unless data entity @e[type=marker,tag=br.fresh,limit=1] data.items[0] run kill @e[type=marker,tag=br.fresh]
+tag @e[tag=br.fresh] remove br.fresh
+''')
+j('loot_table/head',{"type":"minecraft:generic","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"minecraft:player_head","functions":[{"function":"minecraft:fill_player_head","entity":"this"}]}]}]})
+fn('body/player','''
+tag @e[type=marker,tag=br.pack,distance=..1.5,sort=nearest,limit=1] add br.open
+tellraw @a[tag=br.who] ["",{"text":"You go through the pockets of ","color":"gray","italic":true},{"nbt":"ArmorItems[3].components.\\"minecraft:profile\\".name","entity":"@e[type=armor_stand,tag=br.corpse,sort=nearest,limit=1]"},{"text":".","color":"gray","italic":true}]
+# things land in front of the body, on the side of the player
+execute facing entity @a[tag=br.who,limit=1] feet rotated ~ 0 positioned ^ ^ ^0.8 run function backrooms:body/spill
+execute unless data entity @e[type=marker,tag=br.open,limit=1] data.items[0] run kill @e[type=marker,tag=br.open]
+tag @e[type=marker,tag=br.open] remove br.open
+execute unless entity @e[type=marker,tag=br.pack,distance=..1.5] run kill @s
+''')
+# one item at a time, out of the body and onto the floor; they never despawn
+fn('body/spill','''
+execute unless data entity @e[type=marker,tag=br.open,limit=1] data.items[0] run return 0
+summon item ~ ~0.6 ~ {Tags:["br.spill"],PickupDelay:10,Age:-32768s,Item:{id:"minecraft:structure_void",count:1,components:{"minecraft:custom_data":{br_tmp:1}}}}
+execute store success score #ok br.m run data modify entity @e[type=item,tag=br.spill,limit=1] Item set from entity @e[type=marker,tag=br.open,limit=1] data.items[0]
+execute if score #ok br.m matches 0 run return run kill @e[type=item,tag=br.spill]
+data remove entity @e[type=marker,tag=br.open,limit=1] data.items[0]
+tag @e[type=item,tag=br.spill] remove br.spill
+function backrooms:body/spill
+''')
+
+# --- Steve: each lit beacon brings him closer and makes him come back sooner
+BOLD=[('9..28',22,6,(500,1400)),('8..24',20,5,(380,1050)),('7..20',17,4.2,(280,780)),('6..16',14,3.4,(200,560)),('5..12',11,2.6,(120,380))]
+per=lambda f:''.join(f'execute if score #lit br.cfg matches {n} '+f(*b)+'\n' for n,b in enumerate(BOLD))
+# he likes a wall behind him. But the closer he has to be, the fewer walls there are: once a beacon burns, after 5 s without
+# a good wall he dares to stand in the open (br.stk goes below 0 while he is looking for a place)
+edit('stalk/good_spot','execute if score #wall br.m matches 0 run return fail\n','execute if score #wall br.m matches 0 unless score #lit br.cfg matches 1.. run return fail\nexecute if score #wall br.m matches 0 if score @a[tag=br.me,limit=1] br.stk matches -99.. run return fail\n')
+edit('stalk/good_spot','execute unless entity @a[tag=br.me,distance=9..28] run return fail\n',per(lambda d,r,v,t:f'unless entity @a[tag=br.me,distance={d}] run return fail'))
+edit('stalk/try','spreadplayers ~ ~ 0 22 under 6 false @e[type=armor_stand,tag=br.probe]\n',per(lambda d,r,v,t:f'run spreadplayers ~ ~ 0 {r} under 6 false @e[type=armor_stand,tag=br.probe]'))
+edit('stalk/watch','execute if entity @a[distance=..6,gamemode=!spectator] run return run function backrooms:stalk/vanish\n',per(lambda d,r,v,t:f'if entity @a[distance=..{v},gamemode=!spectator] run return run function backrooms:stalk/vanish'))
+edit('stalk/vanish','execute store result score @a[tag=br.me] br.stk run random value 500..1400\n',per(lambda d,r,v,t:f'store result score @a[tag=br.me] br.stk run random value {t[0]}..{t[1]}'))
+
+# --- test commands
+fn('debug/map','''
+execute unless score #setup br.cfg matches 1 run return run tellraw @s "Nobody has entered the Backrooms yet."
+tellraw @s ["Beacons lit: ",{"score":{"name":"#lit","objective":"br.cfg"}},"/4, explorers found: ",{"score":{"name":"#found","objective":"br.cfg"}}]
+function backrooms:debug/map_lines with storage backrooms:map''')
+fn('debug/map_lines','$tellraw @s "Reception bell: $(bell_x) 3 $(bell_z)"\n'+'\n'.join(f'$tellraw @s {{"text":"{n.upper()}: $({n}_f) $({n}_w), then $({n}_s) $({n}_t). Room corner: $(x{i}) $(z{i})","color":"{n}"}}' for i,n in enumerate(C)))
+for n,x,z in [('reception','rx','rz')]+[(n,f'x{i}',f'z{i}') for i,n in enumerate(C)]:
+    fn('debug/goto_'+n,f'function backrooms:debug/goto/{n} with storage backrooms:map')
+    fn('debug/goto/'+n,f'$execute in backrooms:level0 positioned $({x}) 2 $({z}) run tp @s ~ ~ ~-2 0 0')
+fn('debug/battery',give(BT,n=4))
+fn('debug/body','place template backrooms:body_sit_a ~-1 ~ ~2')
+fn('debug/journals','scoreboard players set #gen br.m 0\n'+'\n'.join(f'scoreboard players set #j br.m {i}\nfunction backrooms:journal/j{i} with storage backrooms:map' for i in range(1,len(J)+1)))
+
+def chalk(d):
+    d.polygon([(3,11),(10,4),(12,6),(5,13)],fill=(236,236,228,255)); d.line((3,11,5,13),fill=(190,190,182,255)); d.line((10,4,12,6),fill=(255,255,250,255))
+def arrow(d):   # points up; a little uneven, like a real chalk mark
+    w=(238,238,230,235)
+    d.line((7,14,7,3),fill=w); d.line((8,13,8,2),fill=w); d.line((3,7,7,3),fill=w); d.line((3,6,7,2),fill=w); d.line((12,7,8,3),fill=w); d.line((11,5,8,2),fill=w)
+    for p in ((7,9),(8,5),(4,6),(7,13)): d.point(p,fill=(238,238,230,90))
+put_img('chalk',chalk); put_img('chalk_arrow',arrow)
+put(f'{RP}/assets/backrooms/models/item/chalk_arrow.json',{"gui_light":"front","textures":{"a":"backrooms:item/chalk_arrow","particle":"backrooms:item/chalk_arrow"},
+  # readable on the yellow walls and in the dark zones; the two faces stand just off the wall, or they would flicker
+  "elements":[{"from":[0,0,5],"to":[16,16,11],"shade":False,"light_emission":9,"faces":{"south":{"uv":[0,0,16,16],"texture":"#a"},"north":{"uv":[16,0,0,16],"texture":"#a"}}}],
+  "display":{"fixed":{"rotation":[0,180,0],"scale":[1.6,1.6,0.1]}}})
+put(RP+'/pack.mcmeta',{"pack":{"pack_format":46,"description":"Backrooms Mode sounds and items"}})
+
 for d,z in ((DP,'backrooms_datapack.zip'),(RP,'ressources.zip')):
     with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
         for r,_,fs in os.walk(d):

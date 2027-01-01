@@ -1,4 +1,10 @@
 scoreboard objectives add br.cfg dummy
+scoreboard objectives add br.on dummy
+scoreboard objectives add br.use minecraft.used:minecraft.carrot_on_a_stick
+scoreboard objectives add br.ucd dummy
+scoreboard objectives add br.kit dummy
+scoreboard objectives add br.bid dummy
+scoreboard objectives add br.dead deathCount
 scoreboard objectives add br.bat dummy
 scoreboard objectives add br.click dummy
 scoreboard objectives add br.stk dummy
@@ -23,6 +29,19 @@ scoreboard players set #mz br.m 19349663
 scoreboard players set #mh br.m 1103515245
 scoreboard players set #add br.m 12345
 scoreboard players set #65536 br.m 65536
-tellraw @a {"text":"[Backrooms v7] datapack loaded","color":"yellow"}
+tellraw @a {"text":"[Backrooms v8] datapack loaded","color":"yellow"}
 function backrooms:fx/setup
 scoreboard players set #24 br.m 24
+execute unless score #setup br.cfg matches 0.. run scoreboard players set #setup br.cfg 0
+execute unless score #epoch br.cfg matches 0.. run scoreboard players set #epoch br.cfg 0
+execute unless score #found br.cfg matches 0.. run scoreboard players set #found br.cfg 0
+execute unless score #lit br.cfg matches 0.. run scoreboard players set #lit br.cfg 0
+execute unless score #lit0 br.cfg matches 0.. run scoreboard players set #lit0 br.cfg 0
+execute unless score #lit1 br.cfg matches 0.. run scoreboard players set #lit1 br.cfg 0
+execute unless score #lit2 br.cfg matches 0.. run scoreboard players set #lit2 br.cfg 0
+execute unless score #lit3 br.cfg matches 0.. run scoreboard players set #lit3 br.cfg 0
+scoreboard players set #16 br.m 16
+scoreboard players set #-1 br.m -1
+scoreboard players set #360 br.m 360
+scoreboard players set #45 br.m 45
+schedule function backrooms:second 20t replace

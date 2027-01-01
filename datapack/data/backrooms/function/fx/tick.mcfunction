@@ -21,3 +21,5 @@ function backrooms:stalk/player
 function backrooms:light/player
 scoreboard players remove @s br.click 1
 execute if score @s br.click matches ..0 run function backrooms:fx/softclick
+execute unless score @s br.kit matches 8.. run function backrooms:upgrade
+execute unless score #setup br.cfg matches 1 run function backrooms:escape/setup

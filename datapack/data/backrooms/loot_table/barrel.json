@@ -24,9 +24,7 @@
             {
               "function": "minecraft:set_components",
               "components": {
-                "minecraft:custom_data": {
-                  "br_battery": 1
-                },
+                "minecraft:custom_data": "{br_battery:1}",
                 "minecraft:item_model": "backrooms:battery",
                 "minecraft:item_name": "\"Battery\""
               }
@@ -35,18 +33,43 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:flint",
+          "name": "minecraft:carrot_on_a_stick",
           "weight": 4,
           "functions": [
             {
               "function": "minecraft:set_components",
               "components": {
-                "minecraft:custom_data": {
-                  "br_flashlight": 1
-                },
+                "minecraft:custom_data": "{br_flashlight:1}",
                 "minecraft:item_model": "backrooms:flashlight",
                 "minecraft:item_name": "\"Flashlight\"",
-                "minecraft:max_stack_size": 1
+                "minecraft:max_stack_size": 1,
+                "minecraft:unbreakable": {
+                  "show_in_tooltip": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:item_frame",
+          "weight": 8,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 4,
+                "max": 8
+              }
+            },
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "minecraft:custom_data": "{br_chalk:1}",
+                "minecraft:item_model": "backrooms:chalk",
+                "minecraft:item_name": "\"Chalk\"",
+                "minecraft:entity_data": "{id:\"minecraft:item_frame\",Invisible:1b,ItemDropChance:0.0f,Tags:[\"br.chalk\",\"br.newc\"],Item:{id:\"minecraft:flint\",count:1,components:{\"minecraft:item_model\":\"backrooms:chalk_arrow\"}}}"
               }
             }
           ]

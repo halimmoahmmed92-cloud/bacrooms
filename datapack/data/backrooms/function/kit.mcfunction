@@ -1,2 +1,3 @@
-give @s minecraft:flint[minecraft:custom_data={br_flashlight:1},minecraft:item_model="backrooms:flashlight",minecraft:item_name="\"Flashlight\"",minecraft:max_stack_size=1]
-give @s minecraft:flint[minecraft:custom_data={br_battery:1},minecraft:item_model="backrooms:battery",minecraft:item_name="\"Battery\""]
+give @s minecraft:carrot_on_a_stick[minecraft:custom_data={br_flashlight:1},minecraft:item_model="backrooms:flashlight",minecraft:item_name="\"Flashlight\"",minecraft:max_stack_size=1,minecraft:unbreakable={show_in_tooltip:0b}] 1
+give @s minecraft:flint[minecraft:custom_data={br_battery:1},minecraft:item_model="backrooms:battery",minecraft:item_name="\"Battery\""] 1
+give @s minecraft:item_frame[minecraft:custom_data={br_chalk:1},minecraft:item_model="backrooms:chalk",minecraft:item_name="\"Chalk\"",minecraft:entity_data={id:"minecraft:item_frame",Invisible:1b,ItemDropChance:0.0f,Tags:["br.chalk","br.newc"],Item:{id:"minecraft:flint",count:1,components:{"minecraft:item_model":"backrooms:chalk_arrow"}}}] 16
