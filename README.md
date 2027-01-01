@@ -11,7 +11,7 @@ Hidden portals, office-like level with dark zones, personal Steve stalker with g
 1. Vanilla 1.21.4 with "Generate structures" on. Back up the world.
 2. Upload `backrooms_datapack.zip` to `world/datapacks`, then stop and start the server.
 3. When updating, delete `world/dimensions/backrooms` if the world generation changed.
-4. Each player enables `resourcepack/backrooms_sounds.zip` as a resource pack.
+4. Each player enables `ressources.zip` as a resource pack.
 
 ## Commands
 - Enter: `/execute in backrooms:level0 run tp @s 0 2 0`

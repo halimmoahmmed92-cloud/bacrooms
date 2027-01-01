@@ -603,7 +603,7 @@ for i,(rate,f) in enumerate(((4.3,1800),(5.6,2300),(3.7,1500)),1):
 put(RP+'/assets/backrooms/sounds.json',{e:{"sounds":[{"name":"backrooms:"+f}]} for e,f in
   {'ambient.hum':'hum','static.pop':'pop','static.click':'click','ballast.buzz':'buzz','wall.scratch':'scratch','deep.drone':'drone','phone.ring':'phone','wall.knock':'knock'}.items()}|
   {'step.carpet':{"sounds":[f"backrooms:step{i}" for i in range(1,5)]},'whisper':{"sounds":[f"backrooms:whisper{i}" for i in range(1,4)]}})
-for d,z in ((DP,'backrooms_datapack.zip'),(RP,RP+'/backrooms_sounds.zip')):
+for d,z in ((DP,'backrooms_datapack.zip'),(RP,'ressources.zip')):
     with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
         for r,_,fs in os.walk(d):
             for x in fs:
@@ -874,7 +874,7 @@ make('softclick',"0.5*(random(0)-0.5)*exp(-220*t)+0.4*sin(2*PI*240*t)*exp(-90*t)
 sj=json.load(open(RP+'/assets/backrooms/sounds.json'))
 sj['stalker.drop']={"sounds":["backrooms:drop"]}; sj['soft.click']={"sounds":["backrooms:softclick"]}
 put(RP+'/assets/backrooms/sounds.json',sj)
-for d,z in ((DP,'backrooms_datapack.zip'),(RP,RP+'/backrooms_sounds.zip')):
+for d,z in ((DP,'backrooms_datapack.zip'),(RP,'ressources.zip')):
     with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:
         for r,_,fs in os.walk(d):
             for x in fs:
