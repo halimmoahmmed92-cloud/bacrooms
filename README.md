@@ -1,5 +1,7 @@
 # Backrooms Mode (Minecraft Java 1.21.4)
 
+By Mohammed Halim.
+
 A horror datapack adding a Backrooms dimension, plus a resource pack for sounds and items. No mods needed.
 
 ## Features
