@@ -11,10 +11,10 @@ There are two versions. They do not share worlds, so pick one:
 | Minecraft Java | 26.4, with Fabric | 1.21.4, no mods needed |
 | Who installs it | the server **and** every player | the server; players only take the sound pack |
 | Download | [`backrooms_mod_26.4.jar`](backrooms_mod_26.4.jar) | [`backrooms_datapack.zip`](backrooms_datapack.zip) and [`ressources.zip`](ressources.zip) |
-| State | 9.0.0-alpha.3, still growing | version 8, finished |
+| State | 9.0.0-alpha.4, still growing | version 8, finished |
 | Instructions | [mod/README.md](mod/README.md) | below |
 
-The mod does everything the datapack does, and adds its own blocks and textures, seventeen more places, bodies you can open like a chest, and Steve as a real creature.
+The mod does everything the datapack does, and adds its own blocks and textures, seventeen more places, bodies you can open like a chest, cassettes to play on old computers, and Steve as a real creature.
 
 # The datapack (Minecraft Java 1.21.4)
 

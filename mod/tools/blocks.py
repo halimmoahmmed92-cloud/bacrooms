@@ -166,7 +166,7 @@ def own(name, **props): return {'id': 'backrooms:' + name, **({'properties': pro
 
 feature('damp', patch((1, 3), is_one_of('office_carpet', 'worn_office_carpet'), own('damp_office_carpet')))
 feature('worn_carpet', patch((1, 2), is_one_of('office_carpet'), either((own('worn_office_carpet'), 3), (own('office_carpet'), 1))))
-lamp = either((own('fluorescent_light', axis='x', lit='true'), 92), (own('fluorescent_light', axis='x', lit='false'), 4), (own('faulty_light', axis='x', lit='true'), 4))
+lamp = either((own('fluorescent_light', axis='x', lit='true'), 88), (own('fluorescent_light', axis='x', lit='false'), 4), (own('faulty_light', axis='x', lit='true'), 8))
 feature('lights', {'type': 'minecraft:block_column', 'direction': 'east', 'allowed_placement': is_one_of('ceiling_tile'), 'prioritize_tip': False,
     'layers': [{'height': 2, 'provider': lamp}, {'height': 6, 'provider': own('ceiling_tile')}, {'height': 2, 'provider': lamp}]})
 # Water comes through the ceiling: the tiles turn yellow, and it runs down the paper of the wall below (never in the middle of a high wall).

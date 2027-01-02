@@ -9,6 +9,7 @@ import backrooms.block.ChalkMarkBlock;
 import backrooms.block.FlashlightGlowBlock;
 import backrooms.block.OldComputerBlock;
 import backrooms.entity.CorpseEntity;
+import backrooms.item.CassetteItem;
 import backrooms.level.BeaconColour;
 import backrooms.level.Halls;
 import backrooms.level.Hunt;
@@ -48,6 +49,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.decoration.painting.Painting;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -69,6 +71,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 
 /** Rules that do not need a level to run: portals, clues, chalk, flashlight light. */
 public class RulesTest {
@@ -433,6 +439,87 @@ public class RulesTest {
         helper.useBlock(at.above());
         helper.assertTrue(!helper.getBlockState(at.above()).getValue(OldComputerBlock.LIT), "the computer does not stop");
         helper.succeed();
+    }
+
+    /** A computer takes a cassette, gives it back when asked or when the recording is over, and never loses or copies it. */
+    @GameTest(maxTicks = 700)
+    public void theComputersPlayCassettes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos at = new BlockPos(3, 2, 3);
+        helper.setBlock(at, Content.OLD_COMPUTER);
+        ServerPlayer player = Players.join(level.getServer(), "viewer", level, Vec3.atBottomCenterOf(helper.absolutePos(at.north(2))));
+        player.setItemInHand(InteractionHand.MAIN_HAND, CassetteItem.of(2));
+        helper.useBlock(at, player);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "the cassette stayed in the hand");
+        helper.assertValueEqual(helper.getBlockState(at).getValue(OldComputerBlock.TAPE), 2, "recording in the computer");
+        helper.assertTrue(helper.getBlockState(at).getValue(OldComputerBlock.LIT), "the screen is dark");
+        player.setItemInHand(InteractionHand.MAIN_HAND, CassetteItem.of(3));   // a second one does not fit: the first comes out
+        helper.startSequence().thenExecuteAfter(40, () -> {
+            helper.useBlock(at, player);
+            helper.assertValueEqual(CassetteItem.recording(player.getMainHandItem()), 3, "cassette in the hand");
+            helper.assertValueEqual(helper.getBlockState(at).getValue(OldComputerBlock.TAPE), 0, "recording after taking it out");
+            helper.assertValueEqual(takeCassettes(helper, at), List.of(2), "cassettes on the floor");
+            helper.useBlock(at, player);
+        }).thenExecuteAfter(OldComputerBlock.LENGTH[3] - 20, () -> {   // longer than what was left of the first one
+            helper.assertValueEqual(helper.getBlockState(at).getValue(OldComputerBlock.TAPE), 3, "recording that is still playing");
+        }).thenExecuteAfter(25, () -> {
+            helper.assertTrue(!helper.getBlockState(at).getValue(OldComputerBlock.LIT), "the screen is still on");
+            helper.assertValueEqual(takeCassettes(helper, at), List.of(3), "cassettes after the end");
+            player.setItemInHand(InteractionHand.MAIN_HAND, CassetteItem.of(1));
+            helper.useBlock(at, player);
+            level.destroyBlock(helper.absolutePos(at), false);
+            helper.assertValueEqual(takeCassettes(helper, at), List.of(1), "cassettes of a broken computer");
+            leave(player);
+        }).thenSucceed();
+    }
+
+    private static List<Integer> takeCassettes(GameTestHelper helper, BlockPos at) {
+        List<Integer> found = new ArrayList<>();
+        for (ItemEntity item : helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(at)).inflate(3))) {
+            if (item.getItem().is(Content.CASSETTE)) for (int i = 0; i < item.getItem().getCount(); i++) found.add(CassetteItem.recording(item.getItem()));
+            item.discard();
+        }
+        return found;
+    }
+
+    /** Some of the bodies the level places have a camera. Its light goes out with the cassette, and it stays that way after a restart. */
+    @GameTest(maxTicks = 100)
+    public void someExplorersHaveACamera(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = Players.join(level.getServer(), "searcher", level, Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))));
+        StructureTemplate template = level.getServer().getStructureTemplateManager().get(Backrooms.id("body_sit_a")).orElseThrow();
+        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 3));
+        int cameras = 0;
+        CorpseEntity kept = null;
+        for (int i = 0; i < 120; i++) {
+            template.placeInWorld(level, at, at, new StructurePlaceSettings(), level.getRandom(), 2);
+            for (CorpseEntity body : level.getEntitiesOfClass(CorpseEntity.class, new AABB(at).inflate(4), b -> !b.isPlayer())) {
+                if (body == kept) continue;
+                helper.assertTrue(body.camera() != CorpseEntity.Camera.EMPTY, "a new body with an empty camera");
+                boolean camera = body.camera() == CorpseEntity.Camera.RECORDING;
+                if (camera) cameras++;
+                body.search(player);
+                helper.assertValueEqual(body.contents().countItem(Content.CASSETTE), camera ? 1 : 0, "cassettes in the pockets");
+                if (camera && kept == null) kept = body;
+                else body.discard();
+            }
+        }
+        player.closeContainer();
+        helper.assertTrue(cameras > 20 && cameras < 62, cameras + " cameras on 120 bodies");
+        CorpseEntity body = kept;
+        helper.startSequence().thenExecuteAfter(10, () -> {
+            helper.assertTrue(body.camera() == CorpseEntity.Camera.RECORDING, "the light went out too early");
+            for (int slot = 0; slot < body.contents().getContainerSize(); slot++) if (body.contents().getItem(slot).is(Content.CASSETTE)) body.contents().setItem(slot, ItemStack.EMPTY);
+        }).thenExecuteAfter(10, () -> {
+            helper.assertTrue(body.camera() == CorpseEntity.Camera.EMPTY, "the light still burns without a cassette");
+            TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+            body.saveWithoutId(saved);
+            CorpseEntity again = new CorpseEntity(Content.CORPSE, level);
+            again.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
+            helper.assertTrue(again.camera() == CorpseEntity.Camera.EMPTY, "the camera filled itself again");
+            body.discard();
+            leave(player);
+        }).thenSucceed();
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {

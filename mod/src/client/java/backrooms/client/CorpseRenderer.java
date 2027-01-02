@@ -8,15 +8,21 @@ import java.util.List;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.PlayerSkinRenderCache;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
 
@@ -27,7 +33,11 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
         for (int i = 0; i < EXPLORERS.length; i++) EXPLORERS[i] = Backrooms.id("textures/entity/explorer_" + i + ".png");
     }
 
+    private static final RenderType CAMCORDER = RenderTypes.entityCutout(Backrooms.id("textures/entity/camcorder.png"));
+    private static final RenderType RED_LIGHT = RenderTypes.eyes(Backrooms.id("textures/entity/camcorder_light.png"));
+
     private final Model wide, slim;
+    private final Camcorder camcorder = new Camcorder();
     private final PlayerSkinRenderCache skins;
 
     /** Not a player state: the game would draw it as a living player. */
@@ -36,6 +46,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
         float yaw;
         Identifier texture = EXPLORERS[0];
         boolean slim;
+        CorpseEntity.Camera camera = CorpseEntity.Camera.NONE;
     }
 
     public CorpseRenderer(EntityRendererProvider.Context context) {
@@ -56,6 +67,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
         super.extractRenderState(body, state, partialTicks);
         state.posture = body.posture();
         state.yaw = body.getYRot(partialTicks);
+        state.camera = body.camera();
         state.slim = false;
         state.texture = EXPLORERS[body.clothes()];
         if (body.isPlayer()) {
@@ -85,8 +97,43 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
         poseStack.translate(0, -1.501F, 0);
         Model model = state.slim ? slim : wide;
         collector.submitModel(model, state, poseStack, RenderTypes.entityCutout(state.texture), state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        if (state.camera != CorpseEntity.Camera.NONE) {
+            collector.submitModel(camcorder, state, poseStack, CAMCORDER, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+            boolean blink = state.ageInTicks % 32 < 24;
+            if (state.camera == CorpseEntity.Camera.RECORDING && blink) collector.submitModel(camcorder, state, poseStack, RED_LIGHT, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        }
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
+    }
+
+    /** A video camera on a strap. It hangs on the chest, which never moves. Somebody who lies on their face dropped it beside their head. */
+    static class Camcorder extends net.minecraft.client.model.Model<State> {
+        Camcorder() {
+            super(shape().bakeRoot(), RenderTypes::entityCutout);
+        }
+
+        private static LayerDefinition shape() {
+            MeshDefinition mesh = new MeshDefinition();
+            mesh.getRoot().addOrReplaceChild("camera", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-2, 5.5F, -7.3F, 4, 4, 5)
+                .texOffs(18, 0).addBox(-1, 7, -9.3F, 2, 2, 2)
+                .texOffs(0, 9).addBox(2, 6, -5.8F, 1, 3, 3), PartPose.ZERO);
+            mesh.getRoot().addOrReplaceChild("strap", CubeListBuilder.create()
+                .texOffs(8, 9).addBox(-3.2F, -0.2F, -2.4F, 1, 7, 0)
+                .texOffs(8, 9).addBox(2.2F, -0.2F, -2.4F, 1, 7, 0), PartPose.ZERO);
+            return LayerDefinition.create(mesh, 32, 32);
+        }
+
+        @Override
+        public void setupAnim(State state) {
+            super.setupAnim(state);
+            boolean dropped = state.posture == CorpseEntity.Posture.LIE;
+            root.getChild("strap").visible = !dropped;
+            if (!dropped) return;
+            ModelPart camera = root.getChild("camera");   // the back of the model is up: turn the camera upright, then a little aside
+            camera.setPos(6.7F, 1.1F, 7.3F);
+            camera.setRotation(-Mth.HALF_PI, 0, 0.5F);
+        }
     }
 
     /** A player model whose joints are set once and for all by the posture. */

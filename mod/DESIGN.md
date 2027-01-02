@@ -6,7 +6,7 @@ The datapack (folder above) stays as it is, for people who prefer it on 1.21.4.
 ## Decisions
 - Fabric, Minecraft 26.4 and 26.4.1, Java 25. Only Fabric API is required: Steve's animations use the game's own model system, so players have nothing else to install.
 - Needed on the server and on every client.
-- Same rooms, sounds, stories, distances and timings as version 8. Text shown to players is in English, in one language file.
+- Same rooms, sounds, stories, distances and timings as version 8, except bodies (about three times rarer) and the hum and crackling of the lamps (more often and a little louder): players asked for it. Text shown to players is in English, in one language file.
 - The world data (rooms, loot, level) is converted once from version 8 by `tools/convert_v8.py`. After that, the files in `src/main/resources` are the source and are edited directly.
 
 ## What replaces what
@@ -40,7 +40,8 @@ Rooms with another floor or ceiling therefore keep it.
 5. No flashlight light stays behind: after a logout, a crash, or when the item is dropped.
 6. The Reception and the beacon rooms never cut a hall (`Halls.mayCover`).
 7. Nobody arrives in a closed corner (`Spots.nearWithWayOut`), and nearly the whole level can be reached on foot.
-8. `reset` moves the beacons and turns off the old rooms, even if they are far away at that moment.
+8. A cassette is never lost or copied: it is in the body, in a hand, on the floor or in a computer (`OldComputerBlock.TAPE`).
+9. `reset` moves the beacons and turns off the old rooms, even if they are far away at that moment.
 
 ## Order of work, each step tested before the next
 1. Project, items, blocks, entities registered; converted level generates without errors.

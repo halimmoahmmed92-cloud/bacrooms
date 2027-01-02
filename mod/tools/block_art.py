@@ -218,6 +218,24 @@ def screen(on):
     p[10, 9] = (120, 230, 120) if on else (90, 60, 50)
     return p
 save('old_computer_screen', screen(False)); save('old_computer_screen_on', screen(True))
+# a cassette is playing: snow, a torn picture of something, and a red dot
+def snow(i):
+    p = screen(True); rnd = random.Random(500 + i)
+    for y in R(2, 8):
+        for x in R(2, 10): v = rnd.choice((18, 40, 84, 150, 205)); p[x, y] = (v, v, int(v * 1.05))
+    tear = 2 + (i * 5) % 6
+    for x in R(2, 10): p[x, tear] = (226, 230, 232) if rnd.random() < .7 else (60, 62, 70)
+    if i % 4 == 3:   # for one frame in four, two eyes
+        for y in R(3, 7):
+            for x in R(3, 9): p[x, y] = (12, 12, 16)
+        p[4, 4] = p[7, 4] = (244, 244, 250)
+    p[9, 2] = (238, 44, 36) if i % 4 < 2 else (70, 20, 20)
+    return p
+strip = Image.new('RGBA', (16, 16 * 8))
+for i in R(8):
+    for (x, y), c in snow(i).items(): strip.putpixel((x, y + 16 * i), tuple(clamp(v) for v in c[:3]) + (255,))
+strip.save(f'{OUT}/old_computer_screen_tape.png')
+with open(f'{OUT}/old_computer_screen_tape.png.mcmeta', 'w', encoding='utf-8', newline='\n') as f: f.write('{\n  "animation": {\n    "frametime": 3\n  }\n}\n')
 p = new((132, 130, 120), 5, 7)   # the low walls between desks: fabric on a frame
 for x in R(16):
     for y in R(16): p[x, y] = scale(p[x, y], 1.05 if (x // 2 + y) % 2 else .96)

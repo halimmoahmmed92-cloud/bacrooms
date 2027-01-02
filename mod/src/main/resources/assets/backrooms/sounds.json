@@ -40,5 +40,23 @@
     "sounds": [
       "backrooms:softclick"
     ]
+  },
+  "tape.1": {
+    "subtitle": "subtitles.backrooms.tape",
+    "sounds": [
+      "backrooms:tape_1"
+    ]
+  },
+  "tape.2": {
+    "subtitle": "subtitles.backrooms.tape",
+    "sounds": [
+      "backrooms:tape_2"
+    ]
+  },
+  "tape.3": {
+    "subtitle": "subtitles.backrooms.tape",
+    "sounds": [
+      "backrooms:tape_3"
+    ]
   }
 }

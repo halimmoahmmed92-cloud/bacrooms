@@ -25,6 +25,15 @@ d.ellipse((6, 8, 9, 10), fill=(190, 138, 86, 255)); d.point((7, 8), fill=(218, 1
 d.line((4, 6, 4, 6), fill=(228, 242, 246, 255)); d.line((5, 5, 5, 6), fill=(236, 248, 250, 255)); d.line((11, 12, 11, 13), fill=(160, 188, 198, 255)); d.line((5, 14, 10, 14), fill=(160, 188, 198, 255))
 save(im, 'item/almond_water')
 
+# a small video cassette: dark shell, paper label, two reels behind a window
+im = Image.new('RGBA', (16, 16)); d = ImageDraw.Draw(im)
+d.rectangle((1, 3, 14, 12), fill=(38, 38, 44, 255)); d.line((1, 3, 14, 3), fill=(74, 74, 84, 255)); d.line((1, 4, 1, 12), fill=(58, 58, 66, 255)); d.line((1, 12, 14, 12), fill=(20, 20, 24, 255)); d.line((14, 4, 14, 12), fill=(24, 24, 28, 255))
+d.rectangle((3, 4, 12, 6), fill=(226, 218, 196, 255)); d.line((4, 5, 10, 5), fill=(150, 48, 40, 255)); d.point((12, 6), fill=(196, 186, 160, 255))
+d.rectangle((3, 8, 12, 10), fill=(16, 16, 20, 255))
+for x in (4, 10): d.rectangle((x, 8, x + 1, 10), fill=(206, 206, 210, 255)); d.point((x, 9), fill=(120, 120, 128, 255))
+d.line((6, 9, 8, 9), fill=(84, 52, 38, 255))
+save(im, 'item/cassette')
+
 # ---------- chalk marks: an uneven arrow, straight and diagonal ----------
 CHALK = (238, 238, 230, 235); FAINT = (238, 238, 230, 90)
 im = Image.open('../resourcepack/assets/backrooms/textures/item/chalk_arrow.png').convert('RGBA'); save(im, 'block/chalk_mark')
@@ -51,6 +60,17 @@ d.line((4, 3, 11, 3), fill=(140, 144, 154, 255)); d.line((4, 12, 11, 12), fill=(
 d.rectangle((6, 4, 9, 4), fill=(178, 140, 60, 255)); d.rectangle((6, 11, 9, 11), fill=(150, 152, 160, 255))
 d.point((7, 7), fill=(60, 60, 68, 255)); d.point((8, 8), fill=(60, 60, 68, 255))
 save(im, 'block/wing_beacon_slot')
+
+# ---------- the camcorder around an explorer's neck, and its red light ----------
+rnd = random.Random(12); im = Image.new('RGBA', (32, 32)); d = ImageDraw.Draw(im)
+speckle(im, (0, 0, 17, 8), (52, 53, 58), 4, rnd)                       # body, 4 x 4 x 5
+d.line((5, 0, 8, 0), fill=(84, 86, 92, 255)); d.rectangle((5, 5, 8, 8), fill=(44, 45, 50, 255)); d.line((1, 7, 4, 7), fill=(150, 152, 158, 255)); d.line((10, 7, 12, 7), fill=(150, 152, 158, 255))
+d.point((5, 5), fill=(122, 26, 22, 255))
+d.rectangle((18, 0, 25, 3), fill=(30, 30, 34, 255)); d.rectangle((20, 2, 21, 3), fill=(46, 62, 96, 255)); d.point((20, 2), fill=(150, 176, 214, 255))   # lens, 2 x 2 x 2
+d.rectangle((0, 9, 7, 14), fill=(64, 65, 70, 255)); d.rectangle((4, 12, 6, 14), fill=(28, 34, 40, 255))   # the little screen folded out, 1 x 3 x 3
+d.rectangle((8, 9, 9, 15), fill=(26, 24, 24, 255))                     # strap
+save(im, 'entity/camcorder')
+im = Image.new('RGBA', (32, 32)); im.putpixel((5, 5), (255, 40, 30, 255)); save(im, 'entity/camcorder_light')
 
 # ---------- Steve's eyes: two white marks that glow ----------
 im = Image.new('RGBA', (64, 64))

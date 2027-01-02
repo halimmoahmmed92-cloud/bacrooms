@@ -145,5 +145,6 @@ for name in PLAYED:
     files = [s if isinstance(s, str) else s['name'] for s in v8[name]['sounds']]
     sounds[name] = {**({'subtitle': 'subtitles.backrooms.' + name} if name in WITH_SUBTITLE else {}), 'sounds': files}
     for f in files: shutil.copy(f"{V8_PACK}/sounds/{f.split(':')[1]}.ogg", ASSETS + '/sounds/')
+for n in (1, 2, 3): sounds[f'tape.{n}'] = {'subtitle': 'subtitles.backrooms.tape', 'sounds': [f'backrooms:tape_{n}']}   # made by tools/tapes.py
 write(ASSETS + '/sounds.json', sounds)
 print('rooms', len(glob.glob(DATA + '/structure/*.nbt')), 'stories', len(journals.JOURNALS), 'sounds', len(os.listdir(ASSETS + '/sounds')))

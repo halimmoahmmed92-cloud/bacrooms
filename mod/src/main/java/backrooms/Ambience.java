@@ -12,7 +12,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
-/** The sounds and small events around each player. Same timings as version 8. */
+/** The sounds and small events around each player. Same timings as version 8, except the hum and the crackling of the lamps: players wanted more of them. */
 final class Ambience {
     private static final int CEILING = 6;
     private static final Vec3[] DRONES = {new Vec3(9, 2, 3), new Vec3(-8, 2, -5), new Vec3(4, 1, -10), new Vec3(-3, 1, 9)};
@@ -28,18 +28,26 @@ final class Ambience {
             Sounds.play(player, Content.DRONE, here.add(Util.getRandom(DRONES, random)), 1.5F, 1);
         }
         if (--s.hum <= 0 && s.blackout <= 0) {
-            s.hum = random.nextIntBetweenInclusive(180, 520);
-            Sounds.play(player, Content.HUM, here, 0.42F, 1);
+            s.hum = random.nextIntBetweenInclusive(165, 270);   // one hum lasts 160 ticks
+            Sounds.play(player, Content.HUM, here, 0.56F, 1);
         }
-        if (--s.click <= 0) {
-            s.click = random.nextIntBetweenInclusive(240, 640);
-            Sounds.play(player, Content.SOFT_CLICK, here.add(0, 2, 0), 0.35F, 1);
+        if (--s.click <= -40) startCrackle(s, here.add(0, 2, 0), random);   // no faulty lamp around: the ceiling above
+        if (s.crackles > 0 && random.nextInt(3) == 0) {
+            s.crackles--;
+            Sounds.play(player, Content.SOFT_CLICK, s.crackleAt, 0.5F + 0.15F * random.nextFloat(), 0.85F + 0.35F * random.nextFloat());
         }
         if (--s.knock <= 0) s.knock = knock(player) ? random.nextIntBetweenInclusive(900, 2000) : 100;
         if (--s.blackout <= -3600 && random.nextFloat() < 0.0003F) startBlackout(player, s);
         steps(player, s);
         phone(player, s);
-        if (random.nextInt(4) == 0) flicker(player.level(), player.blockPosition(), random);
+        if (random.nextInt(4) == 0) flicker(player, s);
+    }
+
+    /** Two to five clicks in a row, now, and then nothing for a few seconds. */
+    private static void startCrackle(Session s, Vec3 at, RandomSource random) {
+        s.click = random.nextIntBetweenInclusive(90, 240);
+        s.crackles = random.nextIntBetweenInclusive(2, 5);
+        s.crackleAt = at;
     }
 
     static void startBlackout(ServerPlayer player, Session s) {
@@ -102,14 +110,18 @@ final class Ambience {
         if (reached || s.phoneLife <= 0) s.phoneAt = null;
     }
 
-    /** The ceiling lights stand in pairs on a grid of 8 blocks. Now and then, some of them fail or come back. */
-    private static void flicker(ServerLevel level, BlockPos player, RandomSource random) {
-        int x = Math.floorDiv(player.getX(), 8) * 8, z = Math.floorDiv(player.getZ(), 8) * 8;
+    /** The ceiling lights stand in pairs on a grid of 8 blocks. Now and then, some of them fail or come back, and the near ones crackle. */
+    private static void flicker(ServerPlayer player, Session s) {
+        ServerLevel level = player.level();
+        RandomSource random = player.getRandom();
+        int x = Math.floorDiv(player.getBlockX(), 8) * 8, z = Math.floorDiv(player.getBlockZ(), 8) * 8;
         for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) for (int lamp = 3; lamp <= 4; lamp++) {
             if (random.nextFloat() >= 0.12F) continue;
             BlockPos pos = new BlockPos(x + i * 8 + lamp, CEILING, z + j * 8 + 3);
             BlockState state = level.isLoaded(pos) ? level.getBlockState(pos) : null;
-            if (state != null && state.is(Content.FAULTY_LIGHT)) level.setBlockAndUpdate(pos, state.cycle(CeilingLightBlock.LIT));
+            if (state == null || !state.is(Content.FAULTY_LIGHT)) continue;
+            level.setBlockAndUpdate(pos, state.cycle(CeilingLightBlock.LIT));
+            if (s.click <= 0 && pos.closerToCenterThan(player.position(), 9)) startCrackle(s, Vec3.atCenterOf(pos), random);
         }
     }
 }

@@ -54,6 +54,7 @@ final class BackroomsCommand {
         operator(root, "body", inside((player, source) -> {
             CorpseEntity body = new CorpseEntity(Content.CORPSE, player.level());
             Vec3 spot = Spots.below(player.level(), player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(2)));
+            body.setCamera(CorpseEntity.Camera.RECORDING);
             body.snapTo(spot.x, spot.y, spot.z, player.getYRot() + 180, 0);
             player.level().addFreshEntity(body);
         }));

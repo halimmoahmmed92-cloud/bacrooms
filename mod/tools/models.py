@@ -12,10 +12,10 @@ def box(a, b, texture, light=0, faces=SIDES):
     return {'from': a, 'to': b, **({'light_emission': light} if light else {}), 'faces': {f: {'texture': texture} for f in faces}}
 
 # ---------- items ----------
-for name in ('battery', 'chalk', 'flashlight', 'flashlight_on', 'almond_water'):
+for name in ('battery', 'chalk', 'flashlight', 'flashlight_on', 'almond_water', 'cassette'):
     write(f'models/item/{name}', {'parent': 'minecraft:item/handheld' if 'flash' in name else 'minecraft:item/generated', 'textures': {'layer0': f'backrooms:item/{name}'}})
 plain = lambda name: {'type': 'minecraft:model', 'model': f'backrooms:item/{name}'}
-for name in ('battery', 'chalk', 'almond_water'): write(f'items/{name}', {'model': plain(name)})
+for name in ('battery', 'chalk', 'almond_water', 'cassette'): write(f'items/{name}', {'model': plain(name)})
 write('items/flashlight', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:has_component', 'component': 'backrooms:lit',
                                      'on_true': plain('flashlight_on'), 'on_false': plain('flashlight')}})
 
@@ -114,7 +114,7 @@ building('office_table', {'multipart': [{'apply': model('office_table')}] + [{'w
     for a, b, q in (('north', 'west', 0), ('north', 'east', 90), ('south', 'east', 180), ('south', 'west', 270))]}, 'office_table_alone')
 write('models/block/filing_cabinet', furniture('filing_cabinet_side', {'front': 'filing_cabinet_front', 'side': 'filing_cabinet_side'},
     part([1, 0, 1], [15, 16, 16], '#side', [0, 0, 16, 16], north=('#front', [0, 0, 16, 16]))))
-for on in ('', '_on'):
+for on in ('', '_on', '_tape'):   # switched off, switched on, playing a cassette
     write(f'models/block/old_computer{on}', furniture('old_computer', {'case': 'old_computer', 'screen': f'old_computer_screen{on}'},
         part([2, 0, 1], [14, 1, 5], '#case', [0, 1, 12, 2], up=('#case', [0, 11, 16, 15])), part([2, 0, 6], [14, 2, 15], '#case', [0, 1, 12, 3], up=('#case', [0, 1, 12, 10])),
         part([3, 2, 6], [13, 12, 14], '#case', [1, 1, 9, 10]),
@@ -125,7 +125,7 @@ for side in SIDES: rack['faces'][side]['cullface'] = side
 rack['faces']['north']['texture'] = '#front'
 write('models/block/server_rack', furniture('server_rack_side', {'front': 'server_rack_front', 'side': 'server_rack_side'}, rack))
 for name in ('exit_sign', 'office_chair', 'filing_cabinet', 'server_rack'): building(name, {f'facing={f}': model(name, q) for f, q in FACING.items()})
-building('old_computer', {f'facing={f},lit={lit}': model('old_computer' + on, q) for f, q in FACING.items() for lit, on in (('false', ''), ('true', '_on'))})
+building('old_computer', {f'facing={f},lit={lit},tape={tape}': model('old_computer' + ('_tape' if tape else on), q) for f, q in FACING.items() for lit, on in (('false', ''), ('true', '_on')) for tape in range(4)})
 write('models/block/leaking_ceiling', ceiling('leaking_ceiling'))
 write('blockstates/leaking_ceiling', {'variants': {'': {'model': 'backrooms:block/leaking_ceiling'}}})
 write('models/block/flashlight_glow', {'textures': {'particle': 'minecraft:block/glass'}})
@@ -135,6 +135,7 @@ write('blockstates/flashlight_glow', {'variants': {'': {'model': 'backrooms:bloc
 write('lang/en_us', {
     'itemGroup.backrooms': 'Backrooms',
     'item.backrooms.flashlight': 'Flashlight', 'item.backrooms.battery': 'Battery', 'item.backrooms.chalk': 'Chalk', 'item.backrooms.almond_water': 'Almond Water',
+    'item.backrooms.cassette': 'Cassette', 'item.backrooms.cassette.numbered': 'Cassette (Tape %s)',
     'item.backrooms.ines_compass': "Ines's Compass",
     'block.backrooms.chalk_mark': 'Chalk Mark', 'block.backrooms.wing_beacon': 'Beacon', 'block.backrooms.signal_lamp': 'Signal Lamp',
     'block.backrooms.leaking_ceiling': 'Leaking Ceiling', 'block.backrooms.flashlight_glow': 'Flashlight Glow',
@@ -160,6 +161,7 @@ write('lang/en_us', {
     'message.backrooms.body.nobody': 'You search the body. No name. No papers.',
     'message.backrooms.body.explorer': 'You search the body. The name tag says %s, %s.',
     'message.backrooms.body.copy': 'You search the body. In a pocket: a torn copy of a journal. %s wrote it.',
+    'message.backrooms.body.camera': 'The camera is still on, its red light blinking. There is a cassette inside.',
     'commands.backrooms.not_inside': 'This only works inside the Backrooms.',
     'commands.backrooms.not_started': 'Nobody has entered the Backrooms yet, so nothing has a place.',
     'commands.backrooms.map.reception': 'Reception: the bell is at %s %s',
@@ -167,5 +169,5 @@ write('lang/en_us', {
     'gamerule.backrooms.portal_density': 'Backrooms portal density',
     'gamerule.backrooms.portal_density.description': 'How many of every 100 blocks of Overworld floor drop you into the Backrooms. 0 turns the portals off.',
     'subtitles.backrooms.phone.ring': 'A phone rings', 'subtitles.backrooms.wall.knock': 'Knocking in the wall',
-    'subtitles.backrooms.step.carpet': 'Footsteps', 'subtitles.backrooms.deep.drone': 'Something far away'})
+    'subtitles.backrooms.step.carpet': 'Footsteps', 'subtitles.backrooms.deep.drone': 'Something far away', 'subtitles.backrooms.tape': 'Screams on a cassette'})
 print('models and texts written')

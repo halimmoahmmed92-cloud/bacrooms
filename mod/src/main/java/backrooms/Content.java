@@ -12,6 +12,7 @@ import backrooms.block.WingBeaconBlock;
 import backrooms.block.WingBeaconBlockEntity;
 import backrooms.entity.CorpseEntity;
 import backrooms.entity.SteveEntity;
+import backrooms.item.CassetteItem;
 import backrooms.item.FlashlightItem;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -67,6 +68,8 @@ public final class Content {
     public static final DataComponentType<Unit> LIT = component("lit", DataComponentType.<Unit>builder().persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC).ignoreSwapAnimation());
     /** Ticks of light left in a flashlight. */
     public static final DataComponentType<Integer> CHARGE = component("charge", DataComponentType.<Integer>builder().persistent(Codec.intRange(0, Flashlight.FULL)).networkSynchronized(ByteBufCodecs.VAR_INT).ignoreSwapAnimation());
+    /** Which recording is on a cassette. */
+    public static final DataComponentType<Integer> RECORDING = component("recording", DataComponentType.<Integer>builder().persistent(Codec.intRange(1, CassetteItem.RECORDINGS)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
     // ---------- blocks ----------
     private static final float UNBREAKABLE = -1, BLAST_PROOF = 3600000;
@@ -84,7 +87,7 @@ public final class Content {
         FabricBlockEntityTypeBuilder.create(WingBeaconBlockEntity::new, WING_BEACON).build());
 
     // ---------- what the offices are built of ----------
-    /** Everything the creative tab shows after the four tools. */
+    /** Everything the creative tab shows after the tools. */
     private static final List<Block> BUILDING = new ArrayList<>();
     public static final Block WALLPAPER = wall("wallpaper"), TORN_WALLPAPER = wall("torn_wallpaper"), DAMP_WALLPAPER = wall("damp_wallpaper"),
         WALLPAPER_SKIRTING = wall("wallpaper_skirting"), WALLPAPER_OUTLET = wall("wallpaper_outlet"),
@@ -114,6 +117,7 @@ public final class Content {
     public static final Item CHALK = item("chalk", p -> new BlockItem(CHALK_MARK, p), new Item.Properties());
     public static final Item ALMOND_WATER = item("almond_water", Item::new, new Item.Properties().stacksTo(16)
         .food(Foods.HONEY_BOTTLE, Consumables.HONEY_BOTTLE).craftRemainder(Items.GLASS_BOTTLE).usingConvertsTo(Items.GLASS_BOTTLE));
+    public static final Item CASSETTE = item("cassette", CassetteItem::new, new Item.Properties().stacksTo(1).component(RECORDING, 1));
 
     // ---------- entities ----------
     public static final EntityType<CorpseEntity> CORPSE = entity("corpse", EntityType.Builder.of(CorpseEntity::new, MobCategory.MISC).sized(0.8F, 1.1F).clientTrackingRange(10).noLootTable());
@@ -123,6 +127,8 @@ public final class Content {
     // ---------- sounds ----------
     public static final Holder<SoundEvent> HUM = sound("ambient.hum"), DRONE = sound("deep.drone"), PHONE = sound("phone.ring"), KNOCK = sound("wall.knock"),
         STEP = sound("step.carpet"), STEVE_APPEARS = sound("stalker.drop"), SOFT_CLICK = sound("soft.click");
+    /** What the camcorders filmed, in the order of their numbers. */
+    public static final List<Holder<SoundEvent>> RECORDINGS = List.of(sound("tape.1"), sound("tape.2"), sound("tape.3"));
 
     // ---------- what is remembered about a player ----------
     public static final AttachmentType<Visitor> VISITOR = AttachmentRegistry.create(Backrooms.id("visitor"), b -> b.persistent(Visitor.CODEC).copyOnDeath().initializer(() -> Visitor.NEW));
@@ -141,6 +147,7 @@ public final class Content {
             .title(Component.translatable("itemGroup.backrooms")).icon(() -> new ItemStack(FLASHLIGHT))
             .displayItems((parameters, output) -> {
                 List.of(FLASHLIGHT, BATTERY, CHALK, ALMOND_WATER).forEach(output::accept);
+                for (int i = 1; i <= CassetteItem.RECORDINGS; i++) output.accept(CassetteItem.of(i));
                 BUILDING.forEach(output::accept);
             }).build());
     }

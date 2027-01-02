@@ -4,6 +4,8 @@
   "item.backrooms.battery": "Battery",
   "item.backrooms.chalk": "Chalk",
   "item.backrooms.almond_water": "Almond Water",
+  "item.backrooms.cassette": "Cassette",
+  "item.backrooms.cassette.numbered": "Cassette (Tape %s)",
   "item.backrooms.ines_compass": "Ines's Compass",
   "block.backrooms.chalk_mark": "Chalk Mark",
   "block.backrooms.wing_beacon": "Beacon",
@@ -57,6 +59,7 @@
   "message.backrooms.body.nobody": "You search the body. No name. No papers.",
   "message.backrooms.body.explorer": "You search the body. The name tag says %s, %s.",
   "message.backrooms.body.copy": "You search the body. In a pocket: a torn copy of a journal. %s wrote it.",
+  "message.backrooms.body.camera": "The camera is still on, its red light blinking. There is a cassette inside.",
   "commands.backrooms.not_inside": "This only works inside the Backrooms.",
   "commands.backrooms.not_started": "Nobody has entered the Backrooms yet, so nothing has a place.",
   "commands.backrooms.map.reception": "Reception: the bell is at %s %s",
@@ -66,5 +69,6 @@
   "subtitles.backrooms.phone.ring": "A phone rings",
   "subtitles.backrooms.wall.knock": "Knocking in the wall",
   "subtitles.backrooms.step.carpet": "Footsteps",
-  "subtitles.backrooms.deep.drone": "Something far away"
+  "subtitles.backrooms.deep.drone": "Something far away",
+  "subtitles.backrooms.tape": "Screams on a cassette"
 }

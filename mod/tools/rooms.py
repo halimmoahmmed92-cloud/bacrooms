@@ -281,6 +281,8 @@ for names, group, step, extra, placement in (
         write('worldgen/structure/' + name, {'type': 'minecraft:jigsaw', 'biomes': 'backrooms:level0', 'step': step, 'spawn_overrides': {}, 'start_pool': 'backrooms:' + name, 'size': 1,
             'start_height': {'absolute': 2}, 'max_distance_from_center': 116, 'use_expansion_hack': False, **extra})
     write('worldgen/structure_set/' + group, {'structures': [{'structure': 'backrooms:' + n, 'weight': w} for n, w in names.items()], 'placement': {'type': 'minecraft:random_spread', **placement}})
+# Bodies: one place in every 7 x 7 chunks. Version 8 had one in 4 x 4, and players met them all the time.
+change('worldgen/structure_set/skulls', lambda s: s['placement'].update(spacing=7, separation=3))
 change('dimension/level0', lambda d: add_all(d['generator']['settings']['structure_overrides'], ['backrooms:rooms', 'backrooms:halls']))
 
 # In a hall there is no ceiling at the usual height: lamps, darkness and leaks must not hang in the air.

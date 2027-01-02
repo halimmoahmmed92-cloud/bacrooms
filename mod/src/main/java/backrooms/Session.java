@@ -17,7 +17,7 @@ public final class Session {
     int lastX = Integer.MIN_VALUE, lastZ = Integer.MIN_VALUE;
 
     // timers in ticks: when one reaches zero, the thing happens
-    int drone, steps, knock, phone, hum = 1, click = 200, blackout;
+    int drone, steps, knock, phone, hum = 1, click = 120, blackout;
     public int steveTimer;
 
     /** Footsteps that follow the player, heard but never seen. */
@@ -26,6 +26,10 @@ public final class Session {
     /** A phone ringing somewhere in the offices. */
     Vec3 phoneAt;
     int phoneLife;
+
+    /** Clicks left in the crackle of a lamp, and where that lamp is. */
+    int crackles;
+    Vec3 crackleAt;
 
     public SteveEntity steve;
 

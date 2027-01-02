@@ -2,6 +2,7 @@ package backrooms.entity;
 
 import backrooms.Backrooms;
 import backrooms.Content;
+import backrooms.item.CassetteItem;
 import backrooms.level.HuntState;
 import backrooms.level.Journals;
 import backrooms.level.Spots;
@@ -69,11 +70,26 @@ public class CorpseEntity extends Entity {
         }
     }
 
+    /** The camcorder some explorers wear around their neck. */
+    public enum Camera implements StringRepresentable {
+        NONE, RECORDING, EMPTY;
+
+        static final Codec<Camera> CODEC = StringRepresentable.fromEnum(Camera::values);
+
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     public static final int CLOTHES = 4;
+    /** One explorer in this many has a camera. */
+    private static final int CAMERAS = 3;
     private static final int POCKETS = 27, EVERYTHING = 54;
     private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Backrooms.id("explorer"));
     private static final EntityDataAccessor<Integer> DATA_POSTURE = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_CLOTHES = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_CAMERA = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_PLAYER = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ResolvableProfile> DATA_PROFILE = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.RESOLVABLE_PROFILE);
 
@@ -130,6 +146,14 @@ public class CorpseEntity extends Entity {
         return Math.floorMod(entityData.get(DATA_CLOTHES), CLOTHES);
     }
 
+    public Camera camera() {
+        return Camera.values()[Math.clamp(entityData.get(DATA_CAMERA), 0, Camera.values().length - 1)];
+    }
+
+    public void setCamera(Camera camera) {
+        entityData.set(DATA_CAMERA, camera.ordinal());
+    }
+
     public Container contents() {
         return contents;
     }
@@ -177,6 +201,10 @@ public class CorpseEntity extends Entity {
                 tell(player, Component.translatable("message.backrooms.body.copy", author.author()));
             }
         }
+        if (camera() == Camera.RECORDING) {
+            contents.setItem(POCKETS / 2 + 1, CassetteItem.of(random.nextIntBetweenInclusive(1, CassetteItem.RECORDINGS)));
+            tell(player, Component.translatable("message.backrooms.body.camera"));
+        }
         LootParams loot = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, position()).withOptionalParameter(LootContextParams.THIS_ENTITY, player).create(LootContextParamSets.CHEST);
         for (ItemStack stack : level.getServer().reloadableRegistries().getLootTable(LOOT).getRandomItems(loot)) putSomewhere(stack);
     }
@@ -201,6 +229,8 @@ public class CorpseEntity extends Entity {
         super.tick();
         // the body of a player goes away once everything has been taken
         if (!level().isClientSide() && hadItems && isPlayer() && contents.isEmpty()) discard();
+        // the red light goes out with the cassette
+        if (!level().isClientSide() && opened && camera() != Camera.NONE && tickCount % 5 == 0) setCamera(contents.hasAnyMatching(stack -> stack.is(Content.CASSETTE)) ? Camera.RECORDING : Camera.EMPTY);
     }
 
     // ---------- shape ----------
@@ -250,6 +280,7 @@ public class CorpseEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_POSTURE, 0);
         builder.define(DATA_CLOTHES, 0);
+        builder.define(DATA_CAMERA, 0);
         builder.define(DATA_PLAYER, false);
         builder.define(DATA_PROFILE, Mannequin.DEFAULT_PROFILE);
     }
@@ -258,6 +289,7 @@ public class CorpseEntity extends Entity {
     protected void addAdditionalSaveData(ValueOutput output) {
         output.store("pose", Posture.CODEC, posture());
         output.putInt("clothes", clothes());
+        output.store("camera", Camera.CODEC, camera());
         output.putBoolean("opened", opened);
         output.putString("who", who);
         if (isPlayer()) output.store("profile", ResolvableProfile.CODEC, profile());
@@ -270,6 +302,8 @@ public class CorpseEntity extends Entity {
         entityData.set(DATA_CLOTHES, input.getInt("clothes").orElseGet(() -> random.nextInt(CLOTHES)));   // the level leaves it out
         opened = input.getBooleanOr("opened", false);
         who = input.getStringOr("who", "");
+        boolean explorer = !opened && input.read("profile", ResolvableProfile.CODEC).isEmpty();   // the level leaves the camera out as well
+        setCamera(input.read("camera", Camera.CODEC).orElseGet(() -> explorer && random.nextInt(CAMERAS) == 0 ? Camera.RECORDING : Camera.NONE));
         input.read("profile", ResolvableProfile.CODEC).ifPresent(profile -> {
             entityData.set(DATA_PLAYER, true);
             entityData.set(DATA_PROFILE, profile);

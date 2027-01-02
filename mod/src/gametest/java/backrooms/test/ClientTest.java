@@ -2,6 +2,7 @@ package backrooms.test;
 
 import backrooms.Backrooms;
 import backrooms.Content;
+import backrooms.block.OldComputerBlock;
 import backrooms.entity.CorpseEntity;
 import backrooms.level.BeaconColour;
 import backrooms.level.Halls;
@@ -15,12 +16,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.fabricmc.fabric.impl.client.gametest.world.TestWorldSaveImpl;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -39,7 +42,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Plays in a real client and takes pictures, for a person to look at.
- * The environment variable BACKROOMS_SCENE can pick one scene: studio, blocks, level, rooms, halls or play.
+ * The environment variable BACKROOMS_SCENE can pick scenes: studio, blocks, level, rooms, halls, play and sounds.
  * The scene "old" opens the world that stands in the saves folder, made by an earlier version, and goes to a new hall in it.
  * The scene "world" takes no picture: it leaves a fresh survival world with commands, ready to be copied into a real game.
  * BACKROOMS_WORLD is its name and BACKROOMS_PORTALS its number of portals per zone.
@@ -51,7 +54,7 @@ public class ClientTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         game = context;
-        String scene = System.getenv().getOrDefault("BACKROOMS_SCENE", "studio blocks level rooms halls play");
+        String scene = System.getenv().getOrDefault("BACKROOMS_SCENE", "studio blocks level rooms halls play sounds");
         if (scene.equals("world")) {
             String name = System.getenv().getOrDefault("BACKROOMS_WORLD", "Backrooms Mod"), density = System.getenv().getOrDefault("BACKROOMS_PORTALS", "10");
             try (TestSingleplayerContext fresh = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> {
@@ -80,6 +83,7 @@ public class ClientTest implements FabricClientGameTest {
             if (scene.contains("rooms")) places(List.of("waiting_room", "restroom", "server_room", "chair_circle", "living_room", "open_plan", "flooded", "spiral"));
             if (scene.contains("halls")) places(List.of("great_hall", "archives", "cafeteria", "long_corridor"));
             if (scene.contains("play")) play();
+            if (scene.contains("sounds")) sounds();
         }
         if (!scene.contains("play")) return;
         // opening the world again: no warning on the way in, and the hunt is still there
@@ -130,7 +134,7 @@ public class ClientTest implements FabricClientGameTest {
         command("fill -2 -60 -2 20 -50 20 minecraft:air");
         String[] poses = {"sit", "slump", "stand", "lie"};
         for (int i = 0; i < 4; i++) {
-            command(String.format(Locale.ROOT, "summon backrooms:corpse %.1f -60 5.5 {Rotation:[180f,0f],pose:\"%s\",clothes:%d}", 1.5 + i * 2.5, poses[i], i));
+            command(String.format(Locale.ROOT, "summon backrooms:corpse %.1f -60 5.5 {Rotation:[180f,0f],pose:\"%s\",clothes:%d,camera:\"recording\"}", 1.5 + i * 2.5, poses[i], i));
             command("setblock " + (1 + i * 5 / 2) + " -60 6 minecraft:air");
         }
         command("fill 0 -60 6 12 -58 6 minecraft:smooth_sandstone");
@@ -168,6 +172,7 @@ public class ClientTest implements FabricClientGameTest {
                 command("setblock " + x + " -60 " + (z + dz) + " backrooms:office_table[west=" + (x > 200) + ",east=" + (x < 202) + ",north=" + (dz == 1) + ",south=" + (dz == 0) + "]");
             command("setblock 201 -59 " + z + " backrooms:old_computer[facing=" + facing + ",lit=true]");
             command("setblock 202 -59 " + z + " backrooms:old_computer[facing=" + facing + "]");
+            command("setblock 200 -59 " + z + " backrooms:old_computer[facing=" + facing + ",lit=true,tape=2]");
             command("setblock 204 -60 " + z + " backrooms:office_chair[facing=" + facing + "]");
             command("setblock 205 -60 " + z + " backrooms:filing_cabinet[facing=" + facing + "]");
             command("setblock 205 -59 " + z + " backrooms:filing_cabinet[facing=" + facing + "]");
@@ -176,7 +181,7 @@ public class ClientTest implements FabricClientGameTest {
             command("setblock 207 -59 " + z + " backrooms:exit_sign[facing=north]");
             shot("blocks_furniture_" + facing, o, 202.5, -58.4, z - 3.6, 0, 16);
         }
-        for (String name : List.of("office_table", "office_chair", "filing_cabinet", "old_computer", "exit_sign", "wallpaper", "ceiling_tile", "server_rack", "cubicle_wall")) command("give @a backrooms:" + name);
+        for (String name : List.of("office_table", "office_chair", "filing_cabinet", "old_computer", "exit_sign", "wallpaper", "ceiling_tile", "cassette", "cubicle_wall")) command("give @a backrooms:" + name);
         hud(true);
         command("gamemode creative @a");
         shot("blocks_in_hand", o, 209.5, -58.38, 14, 0, 2);
@@ -336,7 +341,7 @@ public class ClientTest implements FabricClientGameTest {
         boolean lit = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().get(0).getMainHandItem().has(Content.LIT));
         if (lit) throw new AssertionError("holding the button did not switch the flashlight off once");
         game.getInput().pressKey(options -> options.keyUse);
-        command("execute in backrooms:level0 run summon backrooms:corpse 500.5 2 502.5 {Rotation:[180f,0f],pose:\"sit\",clothes:1}");
+        command("execute in backrooms:level0 run summon backrooms:corpse 500.5 2 502.5 {Rotation:[180f,0f],pose:\"sit\",clothes:1,camera:\"recording\"}");
         command("execute in backrooms:level0 run tp @p 500.5 2 500.5 0 35");
         game.waitTicks(15);
         game.takeScreenshot(TestScreenshotOptions.of("play_body").withSize(960, 540).disableCounterPrefix());
@@ -350,6 +355,52 @@ public class ClientTest implements FabricClientGameTest {
         game.getInput().pressKey(options -> options.keyInventory);
         game.waitTicks(10);
         game.takeScreenshot(TestScreenshotOptions.of("play_inventory").withSize(960, 540).disableCounterPrefix());
+        game.runOnClient(client -> client.player.closeContainer());
+        cassette();
+    }
+
+    /** A cassette in a computer, with the use key: it plays, the screen shows it, and an empty hand stops it. */
+    private void cassette() {
+        BlockPos computer = new BlockPos(505, 3, 502);
+        command("execute in backrooms:level0 run setblock 505 2 502 backrooms:office_table");
+        command("execute in backrooms:level0 run setblock 505 3 502 backrooms:old_computer[facing=north]");
+        command("clear @p");
+        command("give @p backrooms:cassette[backrooms:recording=2]");
+        command("execute in backrooms:level0 run tp @p 505.5 2 500.5 0 5");
+        game.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
+        game.waitTicks(15);
+        List<String> heard = new ArrayList<>();
+        SoundEventListener listener = (sound, events, range, looping) -> heard.add(sound.getIdentifier() + " at volume " + sound.getVolume());
+        game.runOnClient(client -> client.getSoundManager().addListener(listener));
+        game.getInput().pressKey(options -> options.keyUse);
+        game.waitTicks(30);
+        game.takeScreenshot(TestScreenshotOptions.of("play_cassette").withSize(960, 540).disableCounterPrefix());
+        LoggerFactory.getLogger("backrooms-test").info("heard with the cassette: {}", heard);
+        if (heard.stream().noneMatch(sound -> sound.startsWith("backrooms:tape.2"))) throw new AssertionError("the cassette is silent: " + heard);
+        int tape = world.getServer().computeOnServer(server -> server.getLevel(Backrooms.LEVEL0).getBlockState(computer).getValue(OldComputerBlock.TAPE));
+        if (tape != 2) throw new AssertionError("the computer holds recording " + tape);
+        game.getInput().pressKey(options -> options.keyUse);
+        game.waitTicks(40);
+        game.takeScreenshot(TestScreenshotOptions.of("play_cassette_out").withSize(960, 540).disableCounterPrefix());
+        int left = world.getServer().computeOnServer(server -> Players.count(server.getPlayerList().getPlayers().get(0), Content.CASSETTE));
+        if (left != 1) throw new AssertionError(left + " cassettes after taking it out");
+        game.runOnClient(client -> client.getSoundManager().removeListener(listener));
+    }
+
+    /** One minute in the level: how often the lamps hum and crackle, as the sound engine plays them. */
+    private void sounds() {
+        command("gamemode survival @a");
+        command("gamerule minecraft:spawn_mobs false");
+        command("effect give @a minecraft:resistance infinite 4 true");
+        command("execute as @p at @s run backrooms enter");
+        game.waitTicks(60);
+        Map<String, List<Float>> heard = new TreeMap<>();
+        SoundEventListener listener = (sound, events, range, looping) -> heard.computeIfAbsent(sound.getIdentifier().toString(), k -> new ArrayList<>()).add(sound.getVolume());
+        game.runOnClient(client -> client.getSoundManager().addListener(listener));
+        game.waitTicks(1200);
+        game.runOnClient(client -> client.getSoundManager().removeListener(listener));
+        heard.forEach((sound, volumes) -> LoggerFactory.getLogger("backrooms-test").info("one minute of {}: {} times, volumes {}", sound, volumes.size(), volumes));
+        for (String sound : List.of("backrooms:ambient.hum", "backrooms:soft.click")) if (heard.getOrDefault(sound, List.of()).size() < 3) throw new AssertionError("too quiet: " + heard);
     }
 
     private void openOldWorld() {

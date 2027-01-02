@@ -12,9 +12,16 @@ Every player **and** the server need:
 No resource pack and no world setting is needed: sounds, textures and the level are inside the mod.
 Worlds of the 1.21.4 datapack are not converted. Start a new world.
 After an update, new rooms and blocks only appear in parts of the Backrooms nobody has visited yet.
+The server and every player need the same version of the mod.
+
+## New in 9.0.0-alpha.4
+- Some explorers wear a camera. Play its cassette on an old computer.
+- Bodies are about three times rarer, so each journal takes longer to find.
+- The lamps hum and crackle more often and a little louder, and more of them are faulty.
 
 ## What is new compared to the datapack
 - **Bodies are real.** Right-click one to open its pockets, like a chest. Two players who search the same body see the same items.
+- **Some explorers still wear a camera.** Its red light is on while there is a cassette inside. Take the cassette, put it in any old computer (right-click), and listen to what happened to them. Everybody around hears it. An empty hand takes the cassette out again. There are three recordings.
 - **When you die in the Backrooms**, your body stays where you fell, with your own skin and everything you carried. Anybody can search it.
 - **Steve is a real creature.** He breathes, turns his head, and walks closer while nobody is looking.
 - **Flashlight, battery, chalk and almond water are real items**, with their own creative tab. The flashlight shows its charge as a bar.
@@ -28,7 +35,7 @@ After an update, new rooms and blocks only appear in parts of the Backrooms nobo
 - For operators: `/backrooms enter`, `kit`, `map`, `goto <reception|red|yellow|green|blue>`, `battery`, `journals`, `body`, `portals`, `reset`, and `event <steve|blackout|steps|phone|knock>`.
 
 ## State
-This is an alpha. Everything was tested in the real game with simulated players. Not tested yet: a full game between several real players, a real hosted server, and how scary or how hard it feels.
+This is an alpha. Everything was tested in the real game with simulated players. Real players have also played it together through Essential. Not tested yet: a real hosted server, and a full hunt from the first body to the last beacon between real players.
 
 The portals work in every world you open with the mod. In a world you want to keep safe, run `/gamerule backrooms:portal_density 0` before walking around.
 
@@ -48,4 +55,5 @@ Java 25, then `./gradlew build`. The jar is in `build/libs`.
 | `python tools/blocks.py` | trades the blocks of the game for the mod's own, adds wear, tags and drops (always last, after `rooms.py`) |
 | `python tools/art.py` | textures of the items, beacons and Steve |
 | `python tools/block_art.py` | textures of the building blocks |
+| `python tools/tapes.py` | the three recordings, made entirely by this script (needs numpy, scipy and soundfile) |
 | `python tools/models.py` | models, block states and every text of the game |
