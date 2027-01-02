@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/wallpaper",
+        "weight": 12
+      },
+      {
+        "model": "backrooms:block/wallpaper_aged",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/wallpaper_aged_2",
+        "weight": 2
+      },
+      {
+        "model": "backrooms:block/wallpaper_scratched"
+      }
+    ]
+  }
+}

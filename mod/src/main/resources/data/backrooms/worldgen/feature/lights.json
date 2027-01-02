@@ -1,0 +1,95 @@
+{
+  "type": "minecraft:block_column",
+  "direction": "east",
+  "allowed_placement": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "backrooms:ceiling_tile"
+    ]
+  },
+  "prioritize_tip": false,
+  "layers": [
+    {
+      "height": 2,
+      "provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "backrooms:fluorescent_light",
+              "properties": {
+                "axis": "x",
+                "lit": "true"
+              }
+            },
+            "weight": 92
+          },
+          {
+            "data": {
+              "id": "backrooms:fluorescent_light",
+              "properties": {
+                "axis": "x",
+                "lit": "false"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "id": "backrooms:faulty_light",
+              "properties": {
+                "axis": "x",
+                "lit": "true"
+              }
+            },
+            "weight": 4
+          }
+        ]
+      }
+    },
+    {
+      "height": 6,
+      "provider": {
+        "id": "backrooms:ceiling_tile"
+      }
+    },
+    {
+      "height": 2,
+      "provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "backrooms:fluorescent_light",
+              "properties": {
+                "axis": "x",
+                "lit": "true"
+              }
+            },
+            "weight": 92
+          },
+          {
+            "data": {
+              "id": "backrooms:fluorescent_light",
+              "properties": {
+                "axis": "x",
+                "lit": "false"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": {
+              "id": "backrooms:faulty_light",
+              "properties": {
+                "axis": "x",
+                "lit": "true"
+              }
+            },
+            "weight": 4
+          }
+        ]
+      }
+    }
+  ]
+}

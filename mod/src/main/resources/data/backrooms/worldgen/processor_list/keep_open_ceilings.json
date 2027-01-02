@@ -1,0 +1,83 @@
+{
+  "processors": [
+    {
+      "processor_type": "minecraft:rule",
+      "rules": [
+        {
+          "input_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:air"
+          },
+          "output_state": "minecraft:air"
+        },
+        {
+          "input_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:white_concrete"
+          },
+          "output_state": "minecraft:white_concrete"
+        },
+        {
+          "input_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:black_concrete"
+          },
+          "output_state": "minecraft:black_concrete"
+        },
+        {
+          "input_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:blockstate_match",
+            "block_state": {
+              "id": "backrooms:cold_light",
+              "properties": {
+                "axis": "x",
+                "lit": "true"
+              }
+            }
+          },
+          "output_state": {
+            "id": "backrooms:cold_light",
+            "properties": {
+              "axis": "x",
+              "lit": "true"
+            }
+          }
+        },
+        {
+          "input_predicate": {
+            "predicate_type": "minecraft:always_true"
+          },
+          "location_predicate": {
+            "predicate_type": "minecraft:blockstate_match",
+            "block_state": {
+              "id": "backrooms:cold_light",
+              "properties": {
+                "axis": "z",
+                "lit": "true"
+              }
+            }
+          },
+          "output_state": {
+            "id": "backrooms:cold_light",
+            "properties": {
+              "axis": "z",
+              "lit": "true"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+[
+  {
+    "title": "Survey Notes",
+    "author": "Ines Moreau",
+    "role": "land surveyor",
+    "pages": [
+      "Ines Moreau\nLand surveyor\n\nDay 1\nI leaned on a wall in a car park and the wall let me through.\n\nSo I do the one thing I know how to do. I measure.",
+      "Day 3\nThere is one dark stone in the floor every four paces. Everywhere.\n\nSomebody laid this place out on a grid. Good. A grid can be mapped.",
+      "Day 5\nA real room at last: a reception, with a long desk and a bell.\n\nEach doorway has a sign. North wing, east wing, south wing, west wing.",
+      "Day 6\nI count every distance from that bell, and I told the others to do the same.\n\nIf we all start at the bell, our notes will fit together.",
+      "Day 9\nMy compass broke in the best way. The needle ignores north. It points at the bell.\n\nIf you find me, take it.",
+      "Day 12\nThe others found dead beacons. Four of them. One in each wing, never two in the same.\n\nTomas knows how to wake one. I only know where the middle is.",
+      "Day 14\nHe stands at the end of corridors.\n\nI measured how far. Then I measured again.\n\nI have stopped measuring."
+    ]
+  },
+  {
+    "title": "Night Shift Log",
+    "author": "Tomas Reyes",
+    "role": "night electrician",
+    "pages": [
+      "Tomas Reyes\nNight electrician\n\nDay 2\nThe lights hum all night. It is company. I fixed a lamp for free. It went bad again behind my back.",
+      "Day 8\nThe ceiling lights stop, and there in the dark is a room with a black pillar. RED glass on top.\n\nIt is not broken. It has no power.",
+      "Day 8, later\nThere is a slot in the base. It takes a flashlight battery.\n\nI pushed one in and red light went up to the ceiling. I cried a little.",
+      "How to get near it:\nfrom the bell, go $(red_f) paces into the $(red_w) wing.\n\nThen you have to turn. I wrote that part on my hand.",
+      "Day 9\nBurned the hand on a lamp. Priya cleaned it. She writes everything down, so ask her for the rest.",
+      "Day 11\nWent back. The red one is dark again and the battery is gone.\n\nSomebody pulled it out.\n\nWho would do that?"
+    ]
+  },
+  {
+    "title": "Patient Notes",
+    "author": "Priya Nair",
+    "role": "nurse",
+    "pages": [
+      "Priya Nair\nNurse\n\nDay 4\nEight of us. Same complaints: no sleep, and the feeling that someone is standing just behind the door.",
+      "Day 9\nT. Reyes, burned hand. He made me copy the writing on it before I cleaned it:\n\n\"RED. After the long walk, turn $(red_t). $(red_s) paces.\"",
+      "Day 12\nFound one myself. YELLOW glass.\n\nFrom the bell, $(yellow_f) paces into the $(yellow_w) wing. After that I was running. I did not count the turn.",
+      "Day 13\nWalter went back and counted it for me.\n\nWalter is seventy-one and is not afraid of anything.",
+      "Day 15\nC. Vale, student. Pulse 140. Says the ceiling lights have turned around.\n\nHe goes through our bags at night. He only takes batteries.",
+      "Day 17\nWhen you look at the man, he leaves. When you look away, he has only moved.\n\nI do not have a treatment for this."
+    ]
+  },
+  {
+    "title": "Walter's Book",
+    "author": "Walter Boone",
+    "role": "janitor",
+    "pages": [
+      "Walter Boone\nJanitor\n\nI cleaned offices for forty years.\n\nThis one does not get clean.",
+      "Day 13\nFor the nurse.\n\nYELLOW: at the end of the long walk, turn $(yellow_t). $(yellow_s) paces. There it stands, dead as a doornail.",
+      "Day 16\nFound a GREEN one.\n\n$(green_f) paces from the bell, in the $(green_w) wing. Then you turn off, and there my knee gave up.\n\nHana went on with her camera.",
+      "Day 18\nThe boy Corin asked me which way the ceiling lights run.\n\nLong side east to west, son. Same as the day I came.\n\nHe did not like that.",
+      "Day 20\nI draw chalk arrows on the floor so I can find my way back.\n\nSomebody turns them around."
+    ]
+  },
+  {
+    "title": "MAP OF EVERYTHING",
+    "author": "Corin Vale",
+    "role": "geography student",
+    "pages": [
+      "Corin Vale\nGeography student\n\nDay 2\nA place nobody has ever mapped! This is the best thing that has ever happened to me.",
+      "Day 10\nChecked Tomas and his beacon. He is right.\n\nRED: $(red_w) wing, $(red_f) paces from the bell.\n\nMy map works.",
+      "Day 11\nThe ceiling lights used to run east to west. Today they run north to south.\n\nNobody else noticed. I turned my map to match.",
+      "Day 14\nThey all say the lights never moved. They practised saying it.\n\nI turned the map again. Now it fits. Now it fits.",
+      "Day 16\nI know where BLUE is and they do not.\n\nBLUE: $(blue_x) wing, $(blue_f) paces from the bell.\n\nGo and look. Go and look. Go and look.",
+      "Day 17\nThe lights are how HE finds us. Every one I put out is a favour to you.\n\nMy coat is full of batteries. They are warm. They tick.",
+      "day\nhe is very polite\n\nhe waits until i stop looking\n\nthe lights run north\nthe lights run north\nthe lights run"
+    ]
+  },
+  {
+    "title": "Contact Sheet",
+    "author": "Hana Okabe",
+    "role": "photographer",
+    "pages": [
+      "Hana Okabe\nPhotographer\n\nDay 6\nForty frames left. I photograph ceilings. A ceiling cannot look back.",
+      "Day 16\nGREEN, for Walter and his knee:\n\nwhen the long walk ends, turn $(green_t), $(green_s) paces.\n\nGreen glass, no power. Frame 22.",
+      "Day 17\nPut frame 3 next to frame 31. Two weeks apart.\n\nThe lights run east to west in both. They never moved.\n\nCorin's map did.",
+      "So do not go where Corin sends you.\n\nHe still counts well. He counts every step out loud. It is his directions that went bad.",
+      "Day 19\nFrame 38: a corridor, empty.\n\nFrame 39: the same corridor, not empty.\n\nI did not take frame 39."
+    ]
+  },
+  {
+    "title": "Guard Report",
+    "author": "Samuel Adeyemi",
+    "role": "security guard",
+    "pages": [
+      "Samuel Adeyemi\nSecurity\nPost: Reception\n\nDay 5\nNobody signs in.\nNobody signs out.",
+      "Day 8\nFour dark squares in the wall behind the desk.\n\nTonight the first one turned red, and Tomas came back shouting that he had lit his beacon. The wall knows.",
+      "Day 15\nFour squares, four beacons. Between the squares the wall sounds hollow.\n\nI think it is a door. I think it wants all four lit at once.",
+      "Day 18\nWent to see BLUE for myself.\n\n$(blue_f) paces from the bell, $(blue_w) wing. Then my lamp died and I came back.\n\nLena has a better lamp.",
+      "Day 21\nFor the record: each time a light comes on, he stands nearer.\n\nOne light, one step.\n\nLight them anyway."
+    ]
+  },
+  {
+    "title": "Last Page",
+    "author": "Lena Fischer",
+    "role": "courier",
+    "pages": [
+      "Lena Fischer\nCourier\n\nDay 19\nI deliver things. I think I am the last one who still writes.",
+      "Day 20\nBLUE, for Samuel:\n\nafter the long walk, turn $(blue_t). $(blue_s) paces.\n\nThe glass is cold, like a window at night.",
+      "Day 22\nI know the way to all four now. I do not have four batteries.\n\nCorin had them. Nobody can find Corin.",
+      "Day 23\nLit one. He was closer when I turned around.\n\nLit two. He did not bother to hide.",
+      "Day 24\nNobody is left to put them out again. Light all four and they will stay lit.\n\nThen go back to the bell. The way out is behind the desk.",
+      "I do not know what is on the other side.\n\nIt is not this. That is enough."
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "feature": "backrooms:lights",
+  "placement": [
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:constant",
+        "value": {
+          "absolute": 6
+        }
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 3,
+      "y": 0,
+      "z": 3
+    }
+  ]
+}

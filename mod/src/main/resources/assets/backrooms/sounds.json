@@ -1,0 +1,44 @@
+{
+  "ambient.hum": {
+    "sounds": [
+      "backrooms:hum"
+    ]
+  },
+  "deep.drone": {
+    "subtitle": "subtitles.backrooms.deep.drone",
+    "sounds": [
+      "backrooms:drone"
+    ]
+  },
+  "phone.ring": {
+    "subtitle": "subtitles.backrooms.phone.ring",
+    "sounds": [
+      "backrooms:phone"
+    ]
+  },
+  "wall.knock": {
+    "subtitle": "subtitles.backrooms.wall.knock",
+    "sounds": [
+      "backrooms:knock"
+    ]
+  },
+  "step.carpet": {
+    "subtitle": "subtitles.backrooms.step.carpet",
+    "sounds": [
+      "backrooms:step1",
+      "backrooms:step2",
+      "backrooms:step3",
+      "backrooms:step4"
+    ]
+  },
+  "stalker.drop": {
+    "sounds": [
+      "backrooms:drop"
+    ]
+  },
+  "soft.click": {
+    "sounds": [
+      "backrooms:softclick"
+    ]
+  }
+}

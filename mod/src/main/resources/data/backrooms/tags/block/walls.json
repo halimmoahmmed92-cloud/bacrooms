@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:stripped_bamboo_block",
+    "minecraft:cut_sandstone",
+    "minecraft:smooth_sandstone",
+    "minecraft:bookshelf",
+    "minecraft:chiseled_bookshelf",
+    "minecraft:gray_concrete",
+    "minecraft:light_gray_wool",
+    "minecraft:quartz_bricks",
+    "minecraft:white_terracotta",
+    "backrooms:wallpaper",
+    "backrooms:torn_wallpaper",
+    "backrooms:damp_wallpaper",
+    "backrooms:wallpaper_skirting",
+    "backrooms:wallpaper_outlet",
+    "backrooms:plaster",
+    "backrooms:plaster_skirting",
+    "backrooms:cubicle_wall"
+  ]
+}

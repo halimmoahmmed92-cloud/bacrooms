@@ -1,0 +1,79 @@
+{
+  "type": "minecraft:disk",
+  "half_height": 1,
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 2
+  },
+  "target": {
+    "type": "minecraft:any_of",
+    "predicates": [
+      {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "backrooms:ceiling_tile"
+        ]
+      },
+      {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "backrooms:wallpaper"
+            ]
+          },
+          {
+            "type": "minecraft:not",
+            "predicate": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "backrooms:wallpaper",
+                "backrooms:damp_wallpaper"
+              ],
+              "offset": [
+                0,
+                1,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "state_provider": {
+    "type": "minecraft:rule_based",
+    "fallback": {
+      "id": "backrooms:damp_wallpaper"
+    },
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "backrooms:ceiling_tile"
+          ]
+        },
+        "then": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": {
+                "id": "backrooms:stained_ceiling_tile"
+              },
+              "weight": 1
+            },
+            {
+              "data": {
+                "id": "backrooms:old_ceiling_tile"
+              },
+              "weight": 2
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

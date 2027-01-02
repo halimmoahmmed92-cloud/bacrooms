@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block_column",
+  "direction": "east",
+  "allowed_placement": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "backrooms:ceiling_tile"
+    ]
+  },
+  "prioritize_tip": false,
+  "layers": [
+    {
+      "height": 1,
+      "provider": {
+        "id": "backrooms:ceiling_vent"
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/office_carpet"
+      },
+      {
+        "model": "backrooms:block/office_carpet",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/office_carpet",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/office_carpet",
+        "y": 270
+      },
+      {
+        "model": "backrooms:block/office_carpet_2"
+      },
+      {
+        "model": "backrooms:block/office_carpet_2",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/office_carpet_2",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/office_carpet_2",
+        "y": 270
+      }
+    ]
+  }
+}

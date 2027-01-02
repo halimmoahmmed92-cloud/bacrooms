@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/damp_office_carpet"
+      },
+      {
+        "model": "backrooms:block/damp_office_carpet",
+        "y": 90
+      },
+      {
+        "model": "backrooms:block/damp_office_carpet",
+        "y": 180
+      },
+      {
+        "model": "backrooms:block/damp_office_carpet",
+        "y": 270
+      }
+    ]
+  }
+}

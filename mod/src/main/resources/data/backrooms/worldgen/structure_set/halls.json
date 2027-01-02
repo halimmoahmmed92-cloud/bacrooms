@@ -1,0 +1,26 @@
+{
+  "structures": [
+    {
+      "structure": "backrooms:great_hall",
+      "weight": 10
+    },
+    {
+      "structure": "backrooms:archives",
+      "weight": 10
+    },
+    {
+      "structure": "backrooms:cafeteria",
+      "weight": 10
+    },
+    {
+      "structure": "backrooms:long_corridor",
+      "weight": 10
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 9,
+    "separation": 5,
+    "salt": 271828
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "color=red,lit=false": {
+      "model": "backrooms:block/signal_lamp_red"
+    },
+    "color=red,lit=true": {
+      "model": "backrooms:block/signal_lamp_red_on"
+    },
+    "color=yellow,lit=false": {
+      "model": "backrooms:block/signal_lamp_yellow"
+    },
+    "color=yellow,lit=true": {
+      "model": "backrooms:block/signal_lamp_yellow_on"
+    },
+    "color=green,lit=false": {
+      "model": "backrooms:block/signal_lamp_green"
+    },
+    "color=green,lit=true": {
+      "model": "backrooms:block/signal_lamp_green_on"
+    },
+    "color=blue,lit=false": {
+      "model": "backrooms:block/signal_lamp_blue"
+    },
+    "color=blue,lit=true": {
+      "model": "backrooms:block/signal_lamp_blue_on"
+    }
+  }
+}

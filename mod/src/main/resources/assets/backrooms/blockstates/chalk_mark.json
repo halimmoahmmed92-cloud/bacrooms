@@ -1,0 +1,172 @@
+{
+  "variants": {
+    "facing=up,rotation=0": {
+      "model": "backrooms:block/chalk/floor_0"
+    },
+    "facing=down,rotation=0": {
+      "model": "backrooms:block/chalk/ceiling_0"
+    },
+    "facing=north,rotation=0": {
+      "model": "backrooms:block/chalk/wall_0"
+    },
+    "facing=east,rotation=0": {
+      "model": "backrooms:block/chalk/wall_0",
+      "y": 90
+    },
+    "facing=south,rotation=0": {
+      "model": "backrooms:block/chalk/wall_0",
+      "y": 180
+    },
+    "facing=west,rotation=0": {
+      "model": "backrooms:block/chalk/wall_0",
+      "y": 270
+    },
+    "facing=up,rotation=1": {
+      "model": "backrooms:block/chalk/floor_1"
+    },
+    "facing=down,rotation=1": {
+      "model": "backrooms:block/chalk/ceiling_1"
+    },
+    "facing=north,rotation=1": {
+      "model": "backrooms:block/chalk/wall_1"
+    },
+    "facing=east,rotation=1": {
+      "model": "backrooms:block/chalk/wall_1",
+      "y": 90
+    },
+    "facing=south,rotation=1": {
+      "model": "backrooms:block/chalk/wall_1",
+      "y": 180
+    },
+    "facing=west,rotation=1": {
+      "model": "backrooms:block/chalk/wall_1",
+      "y": 270
+    },
+    "facing=up,rotation=2": {
+      "model": "backrooms:block/chalk/floor_2"
+    },
+    "facing=down,rotation=2": {
+      "model": "backrooms:block/chalk/ceiling_2"
+    },
+    "facing=north,rotation=2": {
+      "model": "backrooms:block/chalk/wall_2"
+    },
+    "facing=east,rotation=2": {
+      "model": "backrooms:block/chalk/wall_2",
+      "y": 90
+    },
+    "facing=south,rotation=2": {
+      "model": "backrooms:block/chalk/wall_2",
+      "y": 180
+    },
+    "facing=west,rotation=2": {
+      "model": "backrooms:block/chalk/wall_2",
+      "y": 270
+    },
+    "facing=up,rotation=3": {
+      "model": "backrooms:block/chalk/floor_3"
+    },
+    "facing=down,rotation=3": {
+      "model": "backrooms:block/chalk/ceiling_3"
+    },
+    "facing=north,rotation=3": {
+      "model": "backrooms:block/chalk/wall_3"
+    },
+    "facing=east,rotation=3": {
+      "model": "backrooms:block/chalk/wall_3",
+      "y": 90
+    },
+    "facing=south,rotation=3": {
+      "model": "backrooms:block/chalk/wall_3",
+      "y": 180
+    },
+    "facing=west,rotation=3": {
+      "model": "backrooms:block/chalk/wall_3",
+      "y": 270
+    },
+    "facing=up,rotation=4": {
+      "model": "backrooms:block/chalk/floor_4"
+    },
+    "facing=down,rotation=4": {
+      "model": "backrooms:block/chalk/ceiling_4"
+    },
+    "facing=north,rotation=4": {
+      "model": "backrooms:block/chalk/wall_4"
+    },
+    "facing=east,rotation=4": {
+      "model": "backrooms:block/chalk/wall_4",
+      "y": 90
+    },
+    "facing=south,rotation=4": {
+      "model": "backrooms:block/chalk/wall_4",
+      "y": 180
+    },
+    "facing=west,rotation=4": {
+      "model": "backrooms:block/chalk/wall_4",
+      "y": 270
+    },
+    "facing=up,rotation=5": {
+      "model": "backrooms:block/chalk/floor_5"
+    },
+    "facing=down,rotation=5": {
+      "model": "backrooms:block/chalk/ceiling_5"
+    },
+    "facing=north,rotation=5": {
+      "model": "backrooms:block/chalk/wall_5"
+    },
+    "facing=east,rotation=5": {
+      "model": "backrooms:block/chalk/wall_5",
+      "y": 90
+    },
+    "facing=south,rotation=5": {
+      "model": "backrooms:block/chalk/wall_5",
+      "y": 180
+    },
+    "facing=west,rotation=5": {
+      "model": "backrooms:block/chalk/wall_5",
+      "y": 270
+    },
+    "facing=up,rotation=6": {
+      "model": "backrooms:block/chalk/floor_6"
+    },
+    "facing=down,rotation=6": {
+      "model": "backrooms:block/chalk/ceiling_6"
+    },
+    "facing=north,rotation=6": {
+      "model": "backrooms:block/chalk/wall_6"
+    },
+    "facing=east,rotation=6": {
+      "model": "backrooms:block/chalk/wall_6",
+      "y": 90
+    },
+    "facing=south,rotation=6": {
+      "model": "backrooms:block/chalk/wall_6",
+      "y": 180
+    },
+    "facing=west,rotation=6": {
+      "model": "backrooms:block/chalk/wall_6",
+      "y": 270
+    },
+    "facing=up,rotation=7": {
+      "model": "backrooms:block/chalk/floor_7"
+    },
+    "facing=down,rotation=7": {
+      "model": "backrooms:block/chalk/ceiling_7"
+    },
+    "facing=north,rotation=7": {
+      "model": "backrooms:block/chalk/wall_7"
+    },
+    "facing=east,rotation=7": {
+      "model": "backrooms:block/chalk/wall_7",
+      "y": 90
+    },
+    "facing=south,rotation=7": {
+      "model": "backrooms:block/chalk/wall_7",
+      "y": 180
+    },
+    "facing=west,rotation=7": {
+      "model": "backrooms:block/chalk/wall_7",
+      "y": 270
+    }
+  }
+}

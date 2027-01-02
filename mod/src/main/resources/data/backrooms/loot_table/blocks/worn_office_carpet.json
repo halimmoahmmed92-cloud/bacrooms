@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "backrooms:worn_office_carpet"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "backrooms:blocks/worn_office_carpet"
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "backrooms:block/plaster_skirting",
+    "top": "backrooms:block/plaster",
+    "bottom": "backrooms:block/plaster"
+  }
+}

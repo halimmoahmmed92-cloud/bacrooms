@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "color=red,half=lower,lit=false": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=red,half=upper,lit=false": {
+      "model": "backrooms:block/wing_beacon_red"
+    },
+    "color=red,half=lower,lit=true": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=red,half=upper,lit=true": {
+      "model": "backrooms:block/wing_beacon_red_on"
+    },
+    "color=yellow,half=lower,lit=false": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=yellow,half=upper,lit=false": {
+      "model": "backrooms:block/wing_beacon_yellow"
+    },
+    "color=yellow,half=lower,lit=true": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=yellow,half=upper,lit=true": {
+      "model": "backrooms:block/wing_beacon_yellow_on"
+    },
+    "color=green,half=lower,lit=false": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=green,half=upper,lit=false": {
+      "model": "backrooms:block/wing_beacon_green"
+    },
+    "color=green,half=lower,lit=true": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=green,half=upper,lit=true": {
+      "model": "backrooms:block/wing_beacon_green_on"
+    },
+    "color=blue,half=lower,lit=false": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=blue,half=upper,lit=false": {
+      "model": "backrooms:block/wing_beacon_blue"
+    },
+    "color=blue,half=lower,lit=true": {
+      "model": "backrooms:block/wing_beacon_base"
+    },
+    "color=blue,half=upper,lit=true": {
+      "model": "backrooms:block/wing_beacon_blue_on"
+    }
+  }
+}

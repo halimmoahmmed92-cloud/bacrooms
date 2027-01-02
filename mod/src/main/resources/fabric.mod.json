@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms",
+  "version": "${version}",
+  "name": "Backrooms Mode",
+  "description": "You slip through the floor of the Overworld into an endless office. Find the four beacons, and do not look behind you.",
+  "authors": ["Mohammed Halim", "Ayoubela"],
+  "contact": {"sources": "https://github.com/halimmoahmmed92-cloud/bacrooms"},
+  "icon": "assets/backrooms/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["backrooms.Backrooms"],
+    "client": ["backrooms.client.BackroomsClient"]
+  },
+  "mixins": ["backrooms.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

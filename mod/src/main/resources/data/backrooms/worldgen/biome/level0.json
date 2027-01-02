@@ -1,0 +1,42 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000,
+        "block_search_extent": 8,
+        "offset": 2.0
+      }
+    },
+    "minecraft:audio/background_music": {},
+    "minecraft:audio/music_volume": 0.0,
+    "minecraft:visual/fog_color": "#a8a078",
+    "minecraft:visual/sky_color": "#a8a078"
+  },
+  "carvers": [],
+  "temperature": 0.8,
+  "downfall": 0.0,
+  "has_precipitation": false,
+  "effects": {
+    "water_color": "#3f76e4"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "backrooms:worn_carpet",
+      "backrooms:damp",
+      "backrooms:lights_a",
+      "backrooms:lights_b",
+      "backrooms:ceiling_stain",
+      "backrooms:vent"
+    ]
+  ]
+}

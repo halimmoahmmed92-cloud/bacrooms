@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "backrooms:block/cubicle_wall",
+    "top": "backrooms:block/cubicle_wall_top",
+    "bottom": "backrooms:block/cubicle_wall_top"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "backrooms-test",
+  "version": "1",
+  "name": "Backrooms tests",
+  "environment": "*",
+  "mixins": ["backrooms-test.mixins.json"],
+  "entrypoints": {
+    "fabric-gametest": [
+      "backrooms.test.RulesTest",
+      "backrooms.test.StoryTest"
+    ],
+    "fabric-client-gametest": [
+      "backrooms.test.ClientTest"
+    ]
+  },
+  "depends": {
+    "backrooms": "*"
+  }
+}

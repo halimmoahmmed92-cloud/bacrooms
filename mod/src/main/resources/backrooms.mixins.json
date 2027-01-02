@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "backrooms.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "ChunkStatusTasksMixin",
+    "PaintingMixin",
+    "PlayerMixin",
+    "StructureManagerMixin",
+    "WorldDimensionsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,6 +1,22 @@
-# Backrooms Mode (Minecraft Java 1.21.4)
+# Backrooms Mode
 
 By Mohammed Halim.
+
+You slip through the floor of the Overworld into an endless office. Find the four beacons, and do not look behind you.
+
+There are two versions. They do not share worlds, so pick one:
+
+| | Mod (main version) | Datapack |
+|---|---|---|
+| Minecraft Java | 26.4, with Fabric | 1.21.4, no mods needed |
+| Who installs it | the server **and** every player | the server; players only take the sound pack |
+| Download | [`backrooms_mod_26.4.jar`](backrooms_mod_26.4.jar) | [`backrooms_datapack.zip`](backrooms_datapack.zip) and [`ressources.zip`](ressources.zip) |
+| State | 9.0.0-alpha.3, still growing | version 8, finished |
+| Instructions | [mod/README.md](mod/README.md) | below |
+
+The mod does everything the datapack does, and adds its own blocks and textures, seventeen more places, bodies you can open like a chest, and Steve as a real creature.
+
+# The datapack (Minecraft Java 1.21.4)
 
 A horror datapack adding a Backrooms dimension, plus a resource pack for sounds and items. No mods needed.
 
@@ -49,7 +65,7 @@ The first player to enter decides the centre of the hunt: the Reception is 4 to 
 The door behind the Reception desk leads to a placeholder. The next level goes in `backrooms:next_level/enter` (in the v8 part of `build.py`).
 
 ## Building
-`python build.py` needs Python and Pillow. It deletes and rewrites `datapack` and `resourcepack`. With ffmpeg, and a `table.mp3` (the stalker's sound, not included) next to it, it makes the sounds again; without them it keeps the sounds that are already there. The stories are in `journals.py`. `python test.py` checks the journals, loot tables and portals, and the command syntax too if `mecha` is installed.
+This is about the datapack; the mod has its own instructions in [mod/README.md](mod/README.md). `python build.py` needs Python and Pillow. It deletes and rewrites `datapack` and `resourcepack`. With ffmpeg, and a `table.mp3` (the stalker's sound, not included) next to it, it makes the sounds again; without them it keeps the sounds that are already there. The stories are in `journals.py`. `python test.py` checks the journals, loot tables and portals, and the command syntax too if `mecha` is installed.
 
 ## Status
 Version 8 was run in the real game (1.21.4, vanilla data, with simulated players and a real client for screenshots).

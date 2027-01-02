@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "backrooms:block/plaster",
+        "weight": 9
+      },
+      {
+        "model": "backrooms:block/plaster_cracked"
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "backrooms:waiting_room",
+        "processors": "backrooms:worn",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

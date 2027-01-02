@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "backrooms:block/wing_beacon_base",
+    "bottom": "backrooms:block/wing_beacon_base",
+    "side": "backrooms:block/wing_beacon_slot"
+  }
+}

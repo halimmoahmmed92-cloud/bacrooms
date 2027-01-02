@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:disk",
+  "half_height": 0,
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+  },
+  "target": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "backrooms:office_carpet",
+      "backrooms:worn_office_carpet"
+    ]
+  },
+  "state_provider": {
+    "id": "backrooms:damp_office_carpet"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "chalk": "backrooms:block/chalk_mark",
+    "particle": "minecraft:block/calcite"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        15.9,
+        0
+      ],
+      "to": [
+        16,
+        15.9,
+        16
+      ],
+      "shade": false,
+      "light_emission": 9,
+      "faces": {
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#chalk",
+          "rotation": 270
+        }
+      }
+    }
+  ]
+}
